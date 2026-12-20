@@ -1,0 +1,36 @@
+{
+  // A dotfile needs its own entry.
+  "include": ["*.ts", ".eslint-doc-generatorrc.ts", "src", "tests", "e2e"],
+  "compilerOptions": {
+    // https://www.typescriptlang.org/tsconfig/
+
+    // Type Checking
+    "strict": true,
+    "noImplicitAny": true,
+    "noImplicitReturns": true,
+    "noImplicitThis": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "allowUnreachableCode": false,
+
+    // Modules
+    "module": "NodeNext",
+    "target": "ES2023",
+    "types": ["node"],
+    "rewriteRelativeImportExtensions": true,
+
+    // Emit
+    "noEmit": true,
+    "removeComments": true,
+
+    // Language and Environment
+    "moduleResolution": "NodeNext",
+    "lib": ["es2024", "ESNext.Array", "ESNext.Collection", "ESNext.Iterator", "ESNext.Promise"],
+
+    // Interop Constraints
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+
+    "skipLibCheck": true
+  }
+}
