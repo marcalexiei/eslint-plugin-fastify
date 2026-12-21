@@ -56,6 +56,29 @@ const CHECKS: Record<string, Check> = {
     await expect(request(right)).resolves.toBe('204');
   },
 
+  'require-hook-completion': async () => {
+    const wrong = createFastify();
+    wrong.addHook('onRequest', () => {});
+    wrong.get('/', async () => 'ok');
+    await expect(request(wrong)).resolves.toBe(HANGS);
+
+    const sometimes = createFastify();
+    sometimes.addHook('onRequest', (incoming, reply) => {
+      if (incoming.headers.authorization) {
+        reply.code(401).send();
+      }
+    });
+    sometimes.get('/', async () => 'ok');
+    await expect(request(sometimes)).resolves.toBe(HANGS);
+
+    const right = createFastify();
+    right.addHook('onRequest', (_request, _reply, done) => {
+      done();
+    });
+    right.get('/', async () => 'ok');
+    await expect(request(right)).resolves.toBe('200');
+  },
+
   'require-return-reply': async () => {
     const wrong = createSlowApp();
     wrong.app.addHook('preHandler', async (_request, reply) => {

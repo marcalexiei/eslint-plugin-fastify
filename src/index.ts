@@ -1,9 +1,11 @@
 import { noUnsentReply } from './rules/no-unsent-reply.ts';
+import { requireHookCompletion } from './rules/require-hook-completion.ts';
 import { requireReturnReply } from './rules/require-return-reply.ts';
 import type { RuleModule } from './types.ts';
 
 const rules = {
   'no-unsent-reply': noUnsentReply,
+  'require-hook-completion': requireHookCompletion,
   'require-return-reply': requireReturnReply,
 };
 

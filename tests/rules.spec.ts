@@ -168,6 +168,63 @@ const CASES: Record<string, Cases> = {
       ],
     ],
   },
+  'require-hook-completion': {
+    valid: [
+      `${APP} app.addHook('onRequest', function (request, reply) { auth.apply(this, arguments) })`,
+      `${APP} app.addHook('onRequest', (request, reply, done) => { done() })`,
+      `${APP} app.addHook('onRequest', (request, reply, done) => { verify(request, done) })`,
+      `${APP} app.addHook('onRequest', async (request, reply) => {})`,
+      `${APP} app.addHook('onRequest', (request, reply) => { return verify(request) })`,
+      `${APP} app.addHook('onRequest', (request, reply) => verify(request))`,
+      `${APP} app.addHook('onRequest', (request, reply) => { reply.code(401).send() })`,
+      `${APP} app.addHook('onRequest', (request, reply) => { verify(request, reply) })`,
+      `${APP} app.addHook('onRequest', (request, { raw }) => { raw.end() })`,
+      `${APP} app.addHook('onRequest', (request, { log, ...reply }) => { answer(reply) })`,
+      `${APP} app.addHook('onRequest', () => { throw new Error() })`,
+      `${APP} app.addHook('onReady', () => {})`,
+      `${APP} app.addHook('onRequest', (request, reply) => { if (x) { reply.send() } else { reply.code(401).send() } })`,
+      `${APP} app.addHook('onRequest', (request, reply) => { if (x) { reply.send() } else { throw new Error() } })`,
+      `${APP} app.addHook('onRequest', (request, reply) => { if (x) { reply.send() } if (!x) { reply.callNotFound() } })`,
+      `${APP} app.addHook('onRequest', (request, reply) => { if (x) return reply.send(); return verify(request) })`,
+      `${APP} app.addHook('onRequest', (request, reply) => { if (answer(reply)) { reply.header('a', 'b') } })`,
+      `${APP} app.addHook('onRequest', (request, reply) => { if (x) return reply.send(); reply.callNotFound() })`,
+      `${APP} app.addHook('onRequest', (request, reply, done) => { if (x) return reply.send(); done() })`,
+      `${APP} app.addHook('onClose', (instance) => {})`,
+    ],
+    invalid: [
+      [`${APP} app.addHook('onResponse', (request, reply) => { log(request) })`, 'hangsLate'],
+      [
+        `${APP} app.addHook('onResponse', (request, { statusCode }) => { count(statusCode) })`,
+        'hangsLate',
+      ],
+      [`${APP} app.addHook('onRequest', (request, { log }) => { log.info('hi') })`, 'hangs'],
+      [`${APP} app.addHook('onRequest', (request, reply) => { request.start = 1 })`, 'hangs'],
+      [
+        `${APP} app.addHook('onRequest', (request, reply, done) => { reply.header('a', 'b') })`,
+        'hangs',
+      ],
+      [`${APP} app.addHook('onSend', () => { list.map((x) => { return x }) })`, 'hangsLate'],
+      [
+        `${APP} app.addHook('onRequest', (request, reply) => { if (x) { reply.code(401).send() } })`,
+        'sometimes',
+      ],
+      [
+        `${APP} app.addHook('onRequest', (request, reply) => { if (x) return reply.code(401).send() })`,
+        'sometimes',
+      ],
+      [
+        `${APP} app.addHook('onRequest', (request, reply) => { if (x) { reply.send() } else { log(request) } })`,
+        'sometimes',
+      ],
+      [
+        `${APP} app.addHook('onRequest', (request, reply) => { if (x) { if (y) reply.send() } else { reply.send() } })`,
+        'sometimes',
+      ],
+      [`${APP} app.addHook('onSend', (request, reply, done) => { done() })`, 'fourth'],
+      [`${APP} app.addHook('onSend', (request, reply, payload) => { log(payload) })`, 'hangsLate'],
+      [`${APP} app.get('/', { preHandler(request) { request.a = 1 } }, handler)`, 'hangs'],
+    ],
+  },
   'no-unsent-reply': {
     valid: [
       `${APP} app.get('/', async (request, reply) => { const created = reply.code(201); created.send('x'); return reply })`,
@@ -266,6 +323,12 @@ const TS_CASES: Record<string, Cases> = {
         'hangs',
       ],
     ],
+  },
+  'require-hook-completion': {
+    valid: [
+      `${APP} app.addHook('onRequest', function (this: FastifyInstance, request, reply, done) { done() })`,
+    ],
+    invalid: [],
   },
 };
 
