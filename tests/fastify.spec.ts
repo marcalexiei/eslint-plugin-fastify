@@ -46,6 +46,16 @@ async function statusesOf(app: FastifyInstance): Promise<Array<number>> {
 }
 
 const CHECKS: Record<string, Check> = {
+  'no-unsent-reply': async () => {
+    const wrong = createFastify();
+    wrong.get('/', async (_request, reply) => reply.code(204));
+    await expect(request(wrong)).resolves.toBe(HANGS);
+
+    const right = createFastify();
+    right.get('/', async (_request, reply) => reply.code(204).send());
+    await expect(request(right)).resolves.toBe('204');
+  },
+
   'require-return-reply': async () => {
     const wrong = createSlowApp();
     wrong.app.addHook('preHandler', async (_request, reply) => {

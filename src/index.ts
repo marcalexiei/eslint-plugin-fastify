@@ -1,7 +1,9 @@
+import { noUnsentReply } from './rules/no-unsent-reply.ts';
 import { requireReturnReply } from './rules/require-return-reply.ts';
 import type { RuleModule } from './types.ts';
 
 const rules = {
+  'no-unsent-reply': noUnsentReply,
   'require-return-reply': requireReturnReply,
 };
 

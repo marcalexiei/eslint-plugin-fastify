@@ -168,6 +168,38 @@ const CASES: Record<string, Cases> = {
       ],
     ],
   },
+  'no-unsent-reply': {
+    valid: [
+      `${APP} app.get('/', async (request, reply) => { const created = reply.code(201); created.send('x'); return reply })`,
+      `${APP} app.get('/', async (request, reply) => { fail(reply.code(400), 'x'); return reply })`,
+      `${APP} app.get('/', async (request, reply) => reply.code(200).send('x'))`,
+      `${APP} app.get('/', async (request, reply) => { fs.readFile('x', (e, x) => { reply.send(x) }); await reply.status(200) })`,
+      `${APP} app.get('/', async (request, reply) => { reply.send('x'); return reply })`,
+      `${APP} app.get('/', async (request, reply) => { render(reply); return reply })`,
+      `${APP} app.get('/', async (request, reply) => { reply.raw.end('x'); return reply })`,
+      `${APP} app.get('/', async (request, reply) => { on(end); return reply; function end() { reply.send() } })`,
+      `${APP} app.get('/', async (request, reply) => reply.render('x'))`,
+      `${APP} app.get('/', async (request, reply) => { return reply.getHeader('x') })`,
+      `${APP} app.get('/', async (request, reply) => reply.hasHeader('x'))`,
+      `${APP} app.get('/', async (request, reply) => reply.vary('x'))`,
+      `${APP} app.get('/', async (request, reply) => { return reply.statusCode })`,
+      `${APP} app.get('/', async (request, reply) => { reply.code(201); return 'x' })`,
+    ],
+    invalid: [
+      [
+        `${APP} app.get('/', async (request, reply) => { try { return reply.send(await list()) } catch { return reply.code(500) } })`,
+        'hangs',
+      ],
+      [`${APP} app.get('/', async (request, reply) => reply.clearCookie('a'))`, 'hangs'],
+      [`${APP} app.get('/', async (request, reply) => reply.code(204))`, 'hangs'],
+      [`${APP} app.get('/', (request, reply) => { return reply.code(204) })`, 'hangs'],
+      [
+        `${APP} app.get('/', async (request, reply) => { await reply.status(400); return { error } })`,
+        'hangs',
+      ],
+      [`${APP} app.get('/', async (request, reply) => { reply.code(204); return reply })`, 'hangs'],
+    ],
+  },
 };
 
 const OPTION_CASES: Record<string, Cases> = {};
@@ -220,6 +252,18 @@ const TS_CASES: Record<string, Cases> = {
         `${TYPES} const routes: Array<RouteOptions> = [{ method: 'GET', url: '/', handler: async (request, reply) => { reply.send() } }]`,
         'missing',
         `${TYPES} const routes: Array<RouteOptions> = [{ method: 'GET', url: '/', handler: async (request, reply) => { await reply.send() } }]`,
+      ],
+    ],
+  },
+  'no-unsent-reply': {
+    // A helper: its caller sends.
+    valid: [
+      `${TYPES} function fail(request: FastifyRequest, reply: FastifyReply) { return reply.code(400) }`,
+    ],
+    invalid: [
+      [
+        `${TYPES} async function get(request: FastifyRequest, reply: FastifyReply) { return reply.code(204) }`,
+        'hangs',
       ],
     ],
   },
