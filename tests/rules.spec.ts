@@ -21,6 +21,167 @@ const DENY = `if (!request.user) return reply.code(401).send();`;
 
 const CASES: Record<string, Cases> = {
   // Also the tests of what counts as Fastify: `register(async (a, b, c) => {})` is reported only on an instance.
+  'no-mix-async-callback': {
+    valid: [
+      `export default async function getLobby(fastify, id, expand = false) {}`,
+      `export default async function getUser(fastify, id, withRoles) {}`,
+      `${APP} app.addHook('onRequest', async (request, reply) => {})`,
+      `${APP} app.addHook('onRequest', (request, reply, done) => { done() })`,
+      `${APP} app.addHook('onSend', async (request, reply, payload) => payload)`,
+      `${APP} app.register(async (instance, options) => {})`,
+      `${APP} app.addHook('onRequest', async (...args) => {})`,
+      // Not Fastify
+      `const app = create(); app.register(async (a, b, c) => {})`,
+      `courses.register(async (a, b, c) => {})`,
+      `${APP} function f(app) { app.register(async (a, b, c) => {}) }`,
+      `import fastify from 'fastify'; let app = fastify(); app = create(); app.register(async (a, b, c) => {})`,
+      `class Server { start(x) { this.app = create(x); this.app.register(async (a, b, c) => {}) } }`,
+      `this.app.register(async (a, b, c) => {})`,
+      `function setup(x) { x.register(async (a, b, c) => {}) } setup(create())`,
+      `const app = create(); app.use(x).start().get('/', { schema }, handler); app.register(async (a, b, c) => {})`,
+      `const app = create(); app.get('/', (req, res) => {}); app.register(async (a, b, c) => {})`,
+      `const app = create(); app.setErrorHandler((error) => {}); app.get('/', { params }); app.register(async (a, b, c) => {})`,
+      `import mercurius from 'mercurius'; ${APP} await app.register(mercurius, { schema }); app.graphql.addHook('preValidation', async (schema, document, context) => {})`,
+      `server.graphql.addHook('preValidation', async (schema, document, context) => {})`,
+      `const x = create(); x.put('/jobs', { handler: 'email' }); x.post('/jobs', { onError: 'retry' }, { timeout: 1 }); x.register(async (a, b, c) => {})`,
+      `const x = create(); x.route({ method: 'GET', url: '/', response: 200 }); x.register(async (a, b, c) => {})`,
+      `const x = create(); x.get('/', { schema }, (request, ctx) => {}); x.register(async (a, b, c) => {})`,
+      // Self-references must not hang the linter, also in code that throws
+      `class Search { clear(key) { this.x = this.x.delete(key); this.x.register(async (a, b, c) => {}) } }`,
+      `class Pair { swap() { this.x = this.y; this.y = this.x; this.x.register(async (a, b, c) => {}) } }`,
+      `this.x = this.x.use(y); this.x.register(async (a, b, c) => {})`,
+      `const a = a.foo(); a.register(async (b, c, d) => {})`,
+      `async function p(f, o, done) { f.register(p) }`,
+      `var a = a.b; a(async () => {})`,
+      `var a = b.x; var b = a.y; a(async () => {})`,
+      `export default async function plugin(a, b, c) {}`,
+    ],
+    invalid: [
+      [
+        `const { default: create } = await import('fastify'); create().register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [`(await import('fastify')).default().register(async (a, b, c) => {})`, 'mixed'],
+      [
+        `const Fastify = require('fastify'); const fastify = new Fastify(); fastify.addHook('onReady', async (done) => {})`,
+        'mixed',
+      ],
+      [
+        `import Fastify from 'fastify'; const app = new Fastify(); app.addHook('onReady', async (done) => {})`,
+        'mixed',
+      ],
+      [`const { fastify } = new Server(); fastify.addHook('onReady', async (done) => {})`, 'mixed'],
+      [
+        `const Fastify = require('..'); const fastify = new Fastify(); fastify.addHook('onReady', async (done) => {})`,
+        'mixed',
+      ],
+      [`${APP} app.addHook('onRequest', async (request, reply, done) => {})`, 'mixed'],
+      [`${APP} app.addHook('onSend', async (request, reply, payload, done) => {})`, 'mixed'],
+      [`${APP} app.addHook('onReady', async (done) => {})`, 'mixed'],
+      [`${APP} app.addHook('onClose', async (instance, done) => {})`, 'mixed'],
+      [`${APP} app.register(async (instance, options, done) => {})`, 'mixed'],
+      [`${APP} app.get('/', { preHandler: async (request, reply, done) => {} }, handler)`, 'mixed'],
+      [
+        `${APP} app.route({ method: 'GET', url: '/', onRequest: [async (request, reply, done) => {}], handler })`,
+        'mixed',
+      ],
+      [
+        `${APP} const auth = async (request, reply, done) => {}; app.addHook('preHandler', auth)`,
+        'mixed',
+      ],
+      [
+        `${APP} async function auth(request, reply, done) {} const options = { preHandler: [auth] }; app.get('/', options, handler)`,
+        'mixed',
+      ],
+      [`${APP} app.register((child) => { child.addHook('onReady', async (done) => {}) })`, 'mixed'],
+      [
+        `const app = require('fastify')({ logger: true }); app.addHook('onReady', async (done) => {})`,
+        'mixed',
+      ],
+      [
+        `import { fastify as create } from 'fastify'; create().withTypeProvider().addHook('onReady', async (done) => {})`,
+        'mixed',
+      ],
+      [
+        `import fp from 'fastify-plugin'; export default fp(async (app, options, done) => {})`,
+        'mixed',
+      ],
+      [`export default async function (fastify, options, done) {}`, 'mixed'],
+      [`export default async function plugin(fastify, options, done) {}`, 'mixed'],
+      [
+        `import { fastify } from './app.js'; fastify.addHook('onReady', async (done) => {})`,
+        'mixed',
+      ],
+      [`module.exports = async (fastify, options, done) => {}`, 'mixed'],
+      [
+        `${APP} class Server { x = app; start() { this.x = this.x.register(cors); this.x.register(async (a, b, c) => {}) } }`,
+        'mixed',
+      ],
+      [
+        `import fastify from 'fastify'; let x = fastify(); x = await x.register(cors); x.register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `import fastify from 'fastify'; function all(x) { x.get('/', handler); one(x, 1) } function one(x, depth) { if (!depth) all(x); x.register(async (a, b, c) => {}) } all(fastify())`,
+        'mixed',
+      ],
+      [
+        `import fastify from 'fastify'; function one(x, depth) { if (!depth) all(x); x.register(async (a, b, c) => {}) } function all(x) { x.get('/', handler); one(x, 1) } all(fastify())`,
+        'mixed',
+      ],
+      // Recognised by how it is used
+      [`const x = create(); x.get('/', { handler }); x.register(async (a, b, c) => {})`, 'mixed'],
+      [
+        `const x = create(); x.addHook('onRoute', list); x.register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `const x = create(); x.setErrorHandler((error, request, reply) => {}); x.register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `function setup(name, x) { x.register(async (a, b, c) => {}) } ${APP} setup('a', app)`,
+        'mixed',
+      ],
+      [
+        `const x = create(); x.decorateRequest('user', null); x.register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `const x = create(); x.route({ method: 'GET', url: '/', handler }); x.register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `const x = create(); x.register(routes, { prefix: '/api' }); x.register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `const x = create(); x.get('/', { schema }, show); x.register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `const x = create(); x.get('/', async (request, reply) => {}); x.register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `const x = create(); x.get('/', handler).post('/', async (_, rep) => {}); x.register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [`module.exports = async (x, options, done) => { x.addHook('onRequest', auth) }`, 'mixed'],
+      [
+        `context.app.get('/', async (request, reply) => {}).register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `${APP} class Server { constructor() { this.x = app; } start() { this.x.register(async (a, b, c) => {}) } }`,
+        'mixed',
+      ],
+      [
+        `import fastify from 'fastify'; class Server { #x = fastify(); start() { this.#x.register(async (a, b, c) => {}) } }`,
+        'mixed',
+      ],
+    ],
+  },
   'require-return-reply': {
     valid: [
       `${APP} app.get('/', { websocket: true }, async (socket, request) => { request.send('x'); socket.send('x') })`,
@@ -329,6 +490,73 @@ const TS_CASES: Record<string, Cases> = {
       `${APP} app.addHook('onRequest', function (this: FastifyInstance, request, reply, done) { done() })`,
     ],
     invalid: [],
+  },
+  'no-mix-async-callback': {
+    valid: [
+      `${APP} app.addHook('preHandler', async function (this: FastifyInstance, request, reply) {})`,
+      `export default async function audit(log: FastifyLoggerInstance, options, done) {}`,
+      `function format(x: Registry) { x.register(async (a, b, c) => {}) } format(fastify)`,
+      `const load = (): FastifyPluginOptions => async (a, b, c) => {}`,
+      `function load(): FastifyPluginAsync { async function find(a, b, c) {} return plugin }`,
+      `function load(): FastifyPluginAsync { run(async (a, b, c) => {}); return plugin }`,
+      `const plugin = (async (a, b, c) => {}) as Handler`,
+    ],
+    invalid: [
+      [`import create = require('fastify'); create().register(async (a, b, c) => {})`, 'mixed'],
+      [
+        `function setup(app: FastifyInstance) { app.addHook('onReady', async (done) => {}) }`,
+        'mixed',
+      ],
+      [
+        `import fastify = require('fastify'); const app = fastify() as App; app.addHook('onReady', async (done) => {})`,
+        'mixed',
+      ],
+      [`const plugin: FastifyPluginAsync = async (app, options, done) => {}`, 'mixed'],
+      [
+        `const plugin: FastifyPluginCallback = (app) => { app.addHook('onReady', async (done) => {}) }`,
+        'mixed',
+      ],
+      [
+        `${APP} app.addHook('preHandler', async function (this: FastifyInstance, request, reply, done) {})`,
+        'mixed',
+      ],
+      [`export default async function (this: void, fastify, options, done) {}`, 'mixed'],
+      [
+        `function setup(x: FastifyInstance & { db: Database }) { x.register(async (a, b, c) => {}) }`,
+        'mixed',
+      ],
+      [
+        `function setup(x: Server | FastifyInstance) { x.register(async (a, b, c) => {}) }`,
+        'mixed',
+      ],
+      [`const x = build() as FastifyInstance; x.register(async (a, b, c) => {})`, 'mixed'],
+      [
+        `abstract class Server { abstract x: FastifyInstance; start(): void; start() { this.x.register(async (a, b, c) => {}) } }`,
+        'mixed',
+      ],
+      [
+        `function setup(x) { x.get('/', async (request, res: FastifyReply) => {}); x.register(async (a, b, c) => {}) }`,
+        'mixed',
+      ],
+      [
+        `function routes(db): FastifyPluginAsync { if (db) { return async (x, options, done) => {} } }`,
+        'mixed',
+      ],
+      [`const routes = (db): FastifyPluginAsync => async (x, options, done) => {}`, 'mixed'],
+      [
+        `class Server { constructor(private x: FastifyInstance) {} start() { this.x.register(async (a, b, c) => {}) } }`,
+        'mixed',
+      ],
+      [
+        `class Server { private x?: FastifyInstance; start() { this.x?.register(async (a, b, c) => {}) } }`,
+        'mixed',
+      ],
+      [`let x: FastifyInstance | undefined = build(); x?.register(async (a, b, c) => {})`, 'mixed'],
+      [`function setup(x: fastify.FastifyInstance) { x.register(async (a, b, c) => {}) }`, 'mixed'],
+      [`function setup(x: FastifyInstanceWithZod) { x.register(async (a, b, c) => {}) }`, 'mixed'],
+      [`export default (async (x, options, done) => {}) satisfies FastifyPluginAsync`, 'mixed'],
+      [`export default (async (x, options, done) => {}) as FastifyPluginAsync<Options>`, 'mixed'],
+    ],
   },
 };
 

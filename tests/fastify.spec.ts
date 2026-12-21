@@ -46,6 +46,15 @@ async function statusesOf(app: FastifyInstance): Promise<Array<number>> {
 }
 
 const CHECKS: Record<string, Check> = {
+  'no-mix-async-callback': async () => {
+    const app = createFastify();
+    expect(() => {
+      app.addHook('onRequest', (async (_request: unknown, _reply: unknown, done: () => void) => {
+        done();
+      }) as never);
+    }).toThrow(expect.objectContaining({ code: 'FST_ERR_HOOK_INVALID_ASYNC_HANDLER' }));
+  },
+
   'no-unsent-reply': async () => {
     const wrong = createFastify();
     wrong.get('/', async (_request, reply) => reply.code(204));
