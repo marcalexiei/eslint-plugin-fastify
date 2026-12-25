@@ -103,6 +103,9 @@ const CHECKS: Record<string, Check> = {
   },
 };
 
+/** Fastify behaves the same without these. */
+const STYLE = ['require-route-schema'];
+
 describe('fastify', () => {
   it.each(Object.entries(CHECKS))('%s', async (_name, check) => {
     expect.hasAssertions();
@@ -110,6 +113,8 @@ describe('fastify', () => {
   });
 
   it('is run for every rule', () => {
-    expect(Object.keys(CHECKS).toSorted()).toStrictEqual(Object.keys(linter.rules).toSorted());
+    expect([...Object.keys(CHECKS), ...STYLE].toSorted()).toStrictEqual(
+      Object.keys(linter.rules).toSorted(),
+    );
   });
 });
