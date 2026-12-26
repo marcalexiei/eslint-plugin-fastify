@@ -3,7 +3,7 @@ import { noUnsentReply } from './rules/no-unsent-reply.ts';
 import { requireHookCompletion } from './rules/require-hook-completion.ts';
 import { requireReturnReply } from './rules/require-return-reply.ts';
 import { requireRouteSchema } from './rules/require-route-schema.ts';
-import type { RuleModule } from './types.ts';
+import type { EslintConfig, OxlintConfig, RuleModule } from './types.ts';
 
 const rules = {
   'no-mix-async-callback': noMixAsyncCallback,
@@ -13,9 +13,37 @@ const rules = {
   'require-route-schema': requireRouteSchema,
 };
 
-const plugin: { meta: { name: string }; rules: Record<keyof typeof rules, RuleModule> } = {
-  meta: { name: 'eslint-plugin-fastify' },
-  rules,
+/** Off in `recommended`: these enforce a style. */
+const OPT_IN = new Set(['require-route-schema']);
+
+interface Plugin {
+  meta: { name: string };
+  rules: Record<keyof typeof rules, RuleModule>;
+  configs: {
+    recommended: EslintConfig<Plugin>;
+    strict: EslintConfig<Plugin>;
+    oxlintRecommended: OxlintConfig;
+    oxlintStrict: OxlintConfig;
+  };
+}
+
+const plugin = { meta: { name: 'eslint-plugin-fastify' }, rules } as Plugin;
+
+function rulesOf(names: Array<string>): OxlintConfig['rules'] {
+  return Object.fromEntries(names.map((name) => [`fastify/${name}`, 'error']));
+}
+
+const strict = rulesOf(Object.keys(rules));
+const recommended = rulesOf(Object.keys(rules).filter((name) => !OPT_IN.has(name)));
+const plugins = { fastify: plugin };
+const jsPlugins = [plugin.meta.name];
+
+plugin.configs = {
+  recommended: { name: 'fastify/recommended', plugins, rules: recommended },
+  strict: { name: 'fastify/strict', plugins, rules: strict },
+  // Without `plugins`, extending these would enable the default plugins of Oxlint.
+  oxlintRecommended: { plugins: [], jsPlugins, rules: recommended },
+  oxlintStrict: { plugins: [], jsPlugins, rules: strict },
 };
 
 export default plugin;
