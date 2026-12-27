@@ -418,6 +418,33 @@ const CASES: Record<string, Cases> = {
       [`${APP} app.get('/', async (request, reply) => { reply.code(204); return reply })`, 'hangs'],
     ],
   },
+  'no-uppercase-header': {
+    valid: [
+      `${APP} app.addHook('onRequest', async (request) => { request.headers['X-User'] = 'x' }); app.get('/', async (request) => request.headers['X-User'])`,
+      `${APP} app.get('/', async (request) => request.headers['x-api-key'])`,
+      `${APP} app.get('/', async (request) => request.headers[NAME])`,
+      `${APP} app.get('/', async (request) => { request.headers['X-Id'] = '1' })`,
+      `${APP} app.get('/', async (request, reply) => reply.getHeader('X-Id'))`,
+      `${APP} app.get('/', async (request) => request.headers.hasOwnProperty('x-id'))`,
+    ],
+    invalid: [
+      [
+        `${APP} app.get('/', async (request) => { const headers = {}; headers['X-Id'] = request.headers['X-Id']; return fetch(url, { headers }) })`,
+        'uppercase',
+        `${APP} app.get('/', async (request) => { const headers = {}; headers['X-Id'] = request.headers['x-id']; return fetch(url, { headers }) })`,
+      ],
+      [
+        `${APP} app.get('/', async (request) => request.headers['X-Api-Key'])`,
+        'uppercase',
+        `${APP} app.get('/', async (request) => request.headers['x-api-key'])`,
+      ],
+      [
+        `${APP} app.setErrorHandler((error, request) => { log(request.headers.Authorization) })`,
+        'uppercase',
+        `${APP} app.setErrorHandler((error, request) => { log(request.headers.authorization) })`,
+      ],
+    ],
+  },
   'route-style': {
     valid: [
       `${APP} app.get('/', handler)`,

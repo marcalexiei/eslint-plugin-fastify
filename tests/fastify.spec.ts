@@ -65,6 +65,13 @@ const CHECKS: Record<string, Check> = {
     await expect(request(right)).resolves.toBe('204');
   },
 
+  'no-uppercase-header': async () => {
+    const app = createFastify();
+    app.get('/', async ({ headers }) => [headers['X-Api-Key'] ?? null, headers['x-api-key']]);
+    const response = await app.inject({ url: '/', headers: { 'X-Api-Key': 'key' } });
+    expect(response.json()).toStrictEqual([null, 'key']);
+  },
+
   'require-hook-completion': async () => {
     const wrong = createFastify();
     wrong.addHook('onRequest', () => {});

@@ -1,5 +1,6 @@
 import { noMixAsyncCallback } from './rules/no-mix-async-callback.ts';
 import { noUnsentReply } from './rules/no-unsent-reply.ts';
+import { noUppercaseHeader } from './rules/no-uppercase-header.ts';
 import { requireHookCompletion } from './rules/require-hook-completion.ts';
 import { requireReturnReply } from './rules/require-return-reply.ts';
 import { requireRouteSchema } from './rules/require-route-schema.ts';
@@ -9,6 +10,7 @@ import type { EslintConfig, OxlintConfig, RuleModule } from './types.ts';
 const rules = {
   'no-mix-async-callback': noMixAsyncCallback,
   'no-unsent-reply': noUnsentReply,
+  'no-uppercase-header': noUppercaseHeader,
   'require-hook-completion': requireHookCompletion,
   'require-return-reply': requireReturnReply,
   'require-route-schema': requireRouteSchema,
