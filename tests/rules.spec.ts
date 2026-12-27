@@ -418,6 +418,52 @@ const CASES: Record<string, Cases> = {
       [`${APP} app.get('/', async (request, reply) => { reply.code(204); return reply })`, 'hangs'],
     ],
   },
+  'route-style': {
+    valid: [
+      `${APP} app.get('/', handler)`,
+      `${APP} app.get('/', { schema }, handler)`,
+      `${APP} app.get('/', options)`,
+      `${APP} app.route({ method: ['GET', 'POST'], url: '/', handler })`,
+      `${APP} app.route({ method, url: '/', handler })`,
+      `${APP} app.addHttpMethod('PROPFIND'); app.route({ method: 'PROPFIND', url: '/', handler })`,
+      `${APP} app.route(options)`,
+    ],
+    invalid: [
+      [`${APP} app.route(({ method: 'GET', url: '/', handler }))`, 'shorthand'],
+      [
+        `${APP} app.route({ method: 'GET', url: '/', schema: { params }, handler: async (request) => 1 })`,
+        'shorthand',
+        `${APP} app.get('/', { schema: { params } }, async (request) => 1)`,
+      ],
+      [
+        `${APP} app.route({ method: 'DELETE', path: url, async handler(request, reply) { return 1 } })`,
+        'shorthand',
+        `${APP} app.delete(url, async function (request, reply) { return 1 })`,
+      ],
+      [
+        `${APP} app.get('/', { schema, handler })`,
+        'handlerLast',
+        `${APP} app.get('/', { schema }, handler)`,
+      ],
+      [
+        `${APP} app.get('/', { handler(request) { return 1 } })`,
+        'handlerLast',
+        `${APP} app.get('/', function (request) { return 1 })`,
+      ],
+      // Not fixed: a comment would be lost, or the spread may hold a handler
+      [`${APP} app.route({ method: 'GET', /* why */ url: '/', handler })`, 'shorthand'],
+      [`${APP} app.get('/', { ...options, handler })`, 'handlerLast'],
+      [`${APP} app.get('/', /* why */ { handler })`, 'handlerLast'],
+      [`${APP} app['route']({ method: 'GET', url: '/', handler })`, 'shorthand'],
+      [`${APP} app.route({ method: 'GET', url: '/', get handler() { return a } })`, 'shorthand'],
+      [`${APP} app.route({ method: 'GET', url: '/', *handler() {} })`, 'shorthand'],
+      // Hapi, when taken for Fastify
+      [
+        `import { fastify } from './server.js'; fastify.route({ method: 'GET', path: '/', handler: { file: 'x' } })`,
+        'shorthand',
+      ],
+    ],
+  },
   'require-route-schema': {
     valid: [
       `${APP} app.decorate('cache', new Map()); app.getDecorator('cache').get('key', () => {})`,
@@ -538,6 +584,55 @@ const OPTION_CASES: Record<string, Cases> = {
         `${APP} app.route({ method, path: '/:id', schema: { querystring }, handler })`,
         'incomplete',
       ],
+    ],
+  },
+  'route-style': {
+    options: ['route'],
+    valid: [
+      `${APP} app.route({ method: 'GET', url: '/', handler })`,
+      `${APP} app.all('/', handler)`,
+      `${APP} app.get(...route)`,
+      // Express and Nest, when taken for Fastify
+      `import { fastify } from './server.js'; fastify.get('/', (req, res, next) => next(), (req, res) => {})`,
+      `import { fastify } from './server.js'; fastify.get(Token, { strict: false })`,
+      `new Map().get('/', handler)`,
+    ],
+    invalid: [
+      [`${APP} app.get('/', (async () => 1))`, 'route'],
+      [
+        `${APP} app.get?.('/', options, list,)`,
+        'route',
+        `${APP} app.route?.({ ...options, method: 'GET', url: '/', handler: list },)`,
+      ],
+      [
+        `${APP} app.get('/', async (request) => 1)`,
+        'route',
+        `${APP} app.route({ method: 'GET', url: '/', handler: async (request) => 1 })`,
+      ],
+      [
+        `${APP} app.post(url, { schema: { params } }, handler)`,
+        'route',
+        `${APP} app.route({ method: 'POST', url, schema: { params }, handler })`,
+      ],
+      [
+        `${APP} app.get('/', { schema, handler(request) { return 1 } })`,
+        'route',
+        `${APP} app.route({ method: 'GET', url: '/', schema, handler(request) { return 1 } })`,
+      ],
+      [
+        `${APP} app.get('/', options, list)`,
+        'route',
+        `${APP} app.route({ ...options, method: 'GET', url: '/', handler: list })`,
+      ],
+      [
+        `${APP} app.get('/', { ...options, schema }, handler)`,
+        'route',
+        `${APP} app.route({ ...options, schema, method: 'GET', url: '/', handler })`,
+      ],
+      // Not fixed: options or handler, a comment would be lost, or a duplicate key
+      [`${APP} app.get('/', handler)`, 'route'],
+      [`${APP} app.get('/', /* why */ { schema }, handler)`, 'route'],
+      [`${APP} app.get('/', { url: '/x' }, list)`, 'route'],
     ],
   },
 };

@@ -104,7 +104,7 @@ const CHECKS: Record<string, Check> = {
 };
 
 /** Fastify behaves the same without these. */
-const STYLE = ['require-route-schema'];
+const STYLE = ['require-route-schema', 'route-style'];
 
 describe('fastify', () => {
   it.each(Object.entries(CHECKS))('%s', async (_name, check) => {

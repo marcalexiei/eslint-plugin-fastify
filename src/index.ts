@@ -3,6 +3,7 @@ import { noUnsentReply } from './rules/no-unsent-reply.ts';
 import { requireHookCompletion } from './rules/require-hook-completion.ts';
 import { requireReturnReply } from './rules/require-return-reply.ts';
 import { requireRouteSchema } from './rules/require-route-schema.ts';
+import { routeStyle } from './rules/route-style.ts';
 import type { EslintConfig, OxlintConfig, RuleModule } from './types.ts';
 
 const rules = {
@@ -11,10 +12,11 @@ const rules = {
   'require-hook-completion': requireHookCompletion,
   'require-return-reply': requireReturnReply,
   'require-route-schema': requireRouteSchema,
+  'route-style': routeStyle,
 };
 
 /** Off in `recommended`: these enforce a style. */
-const OPT_IN = new Set(['require-route-schema']);
+const OPT_IN = new Set(['require-route-schema', 'route-style']);
 
 interface Plugin {
   meta: { name: string };
