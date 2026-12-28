@@ -515,9 +515,82 @@ const CASES: Record<string, Cases> = {
       [`${APP} app.route({ method: 'GET', url: '/', handler })`, 'missing'],
     ],
   },
+  'consistent-names': {
+    valid: [
+      `import Fastify from 'fastify'; const fastify = Fastify(); fastify.get('/', async (request, reply) => {})`,
+      `import fastify from 'fastify'; const app = fastify(); app.get('/', async (req, _reply) => {})`,
+      `${APP} app.register(async (child, opts) => {})`,
+      `${APP} const other = fastify()`,
+      `${APP} app.addHook('onSend', async (_, __, payload) => {})`,
+      `${APP} app.addHook('onRequest', ({ body }, ...rest) => {})`,
+      `${APP} app.setErrorHandler((err, request, reply) => {})`,
+      `${APP} app.get('/', { websocket: true }, (socket, request) => {})`,
+      `${APP} app.get('/', { websocket: true, handler: (socket, request) => {} })`,
+      `${APP} app.route({ method: 'GET', url: '/', handler: (request, reply) => { reply.send() }, wsHandler: (socket, request) => {} })`,
+      `import { request } from 'undici'; ${APP} app.get('/', async (r) => request(base + r.url))`,
+      `import express from 'express'; const server = express(); server.get('/', (req, res) => {})`,
+    ],
+    invalid: [
+      [
+        `import Fastify from 'fastify'; const server = Fastify(); start({ server })`,
+        'rename',
+        `import Fastify from 'fastify'; const fastify = Fastify(); start({ server: fastify })`,
+      ],
+      [
+        `import fastify from 'fastify'; const server = fastify(); server.listen()`,
+        'rename',
+        `import fastify from 'fastify'; const app = fastify(); app.listen()`,
+      ],
+      [
+        `${APP} app.get('/', async (request, res) => res.send(1))`,
+        'rename',
+        `${APP} app.get('/', async (request, reply) => reply.send(1))`,
+      ],
+      [
+        `${APP} app.get('/', async (request, _res) => 1)`,
+        'rename',
+        `${APP} app.get('/', async (request, _reply) => 1)`,
+      ],
+      [
+        `${APP} app.register((child, o = {}, done) => { child.register(routes, o); done() })`,
+        'rename',
+        `${APP} app.register((child, options = {}, done) => { child.register(routes, options); done() })`,
+      ],
+      [
+        `${APP} app.addHook('onRequest', (request, reply, next) => { next() })`,
+        'rename',
+        `${APP} app.addHook('onRequest', (request, reply, done) => { done() })`,
+      ],
+      [
+        `${APP} app.get('/', { websocket: true }, (connection, request) => {})`,
+        'rename',
+        `${APP} app.get('/', { websocket: true }, (socket, request) => {})`,
+      ],
+      // Not fixed: exported, captured by another variable, or maybe in the wrong place
+      [`import Fastify from 'fastify'; export const server = Fastify()`, 'rename'],
+      [`import Fastify from 'fastify'; const server = Fastify(); export { server }`, 'rename'],
+      [`${APP} app.get('/', (request, res) => { { let reply; res.send(reply) } })`, 'rename'],
+      [`${APP} app.get('/', (request, res) => { reply.send() })`, 'rename'],
+      [`${APP} app.get('/', (request, res) => { ({ res = 1 } = request) })`, 'rename'],
+      [`${APP} app.addHook('onError', (request, reply, done) => { done() })`, 'rename'],
+    ],
+  },
 };
 
 const OPTION_CASES: Record<string, Cases> = {
+  'consistent-names': {
+    options: [{ instance: ['app'], request: ['req'], reply: ['res'], options: [] }],
+    valid: [
+      `${APP} app.register((child, anything) => {}); app.get('/', (req, res) => { res.send() })`,
+    ],
+    invalid: [
+      [
+        `export default async function (fastify) { fastify.get('/', handler) }`,
+        'rename',
+        `export default async function (app) { app.get('/', handler) }`,
+      ],
+    ],
+  },
   'require-route-schema': {
     options: [{ require: ['body', 'params', 'response', 'querystring'] }],
     valid: [
@@ -741,6 +814,16 @@ const TS_CASES: Record<string, Cases> = {
       [
         `${APP} app.route({ method: 'POST' as const, url: '/', schema: { response } satisfies FastifySchema, handler })`,
         'incomplete',
+      ],
+    ],
+  },
+  'consistent-names': {
+    valid: [`class Server { constructor(private server: FastifyInstance) {} }`],
+    invalid: [
+      [
+        `export function setup(db: Database, server: FastifyInstance) { server.get('/', handler) }`,
+        'rename',
+        `export function setup(db: Database, fastify: FastifyInstance) { fastify.get('/', handler) }`,
       ],
     ],
   },

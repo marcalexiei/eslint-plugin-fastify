@@ -1,3 +1,4 @@
+import { consistentNames } from './rules/consistent-names.ts';
 import { noMixAsyncCallback } from './rules/no-mix-async-callback.ts';
 import { noUnsentReply } from './rules/no-unsent-reply.ts';
 import { noUppercaseHeader } from './rules/no-uppercase-header.ts';
@@ -8,6 +9,7 @@ import { routeStyle } from './rules/route-style.ts';
 import type { EslintConfig, OxlintConfig, RuleModule } from './types.ts';
 
 const rules = {
+  'consistent-names': consistentNames,
   'no-mix-async-callback': noMixAsyncCallback,
   'no-unsent-reply': noUnsentReply,
   'no-uppercase-header': noUppercaseHeader,
@@ -18,7 +20,7 @@ const rules = {
 };
 
 /** Off in `recommended`: these enforce a style. */
-const OPT_IN = new Set(['require-route-schema', 'route-style']);
+const OPT_IN = new Set(['consistent-names', 'require-route-schema', 'route-style']);
 
 interface Plugin {
   meta: { name: string };
