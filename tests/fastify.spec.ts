@@ -68,6 +68,17 @@ const CHECKS: Record<string, Check> = {
     }).toThrow(expect.objectContaining({ code: 'FST_ERR_HOOK_INVALID_ASYNC_HANDLER' }));
   },
 
+  'no-request-url-guard': async () => {
+    const byPrefix = createGuarded(({ url }) => !url.startsWith('/admin'));
+    await expect(statusesOf(byPrefix)).resolves.toStrictEqual([401, 200, 401]);
+
+    const byPart = createGuarded(({ url }) => url.includes('/public'));
+    await expect(statusesOf(byPart)).resolves.toStrictEqual([401, 401, 200]);
+
+    const byRoute = createGuarded(({ routeOptions }) => routeOptions.url !== '/admin');
+    await expect(statusesOf(byRoute)).resolves.toStrictEqual([401, 401, 401]);
+  },
+
   'no-unsent-reply': async () => {
     const wrong = createFastify();
     wrong.get('/', async (_request, reply) => reply.code(204));

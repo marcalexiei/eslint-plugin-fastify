@@ -514,6 +514,94 @@ const CASES: Record<string, Cases> = {
       ],
     ],
   },
+  'no-request-url-guard': {
+    valid: [
+      ...[
+        // An encoded URL is still checked
+        `if (request.url === '/health') return; ${DENY}`,
+        `if (request.url.startsWith('/public')) return; ${DENY}`,
+        `if (PUBLIC.has(request.url)) return; ${DENY}`,
+        `if (request.url.split('?')[0].includes('/public')) return; ${DENY}`,
+        `if (!request.url.startsWith('/public') && !request.user) return reply.code(401).send();`,
+        `if (request.url !== '/health') { ${DENY} }`,
+        `const isPublic = request.url.startsWith('/public'); if (!isPublic) { ${DENY} }`,
+        `if (request.url !== '/health' || isPrivate) { ${DENY} }`,
+        // Knows the difference
+        `const url = request.routeOptions.url ?? request.url; if (!url.startsWith('/admin')) return; ${DENY}`,
+        `if (!request.routeOptions.url?.startsWith('/admin')) return; ${DENY}`,
+        // No check to skip
+        `if (!request.url.startsWith('/api')) return; request.log.info('api');`,
+        `if (!request.url.startsWith('/api')) return; reply.header('cache-control', 'no-store');`,
+        `if (request.url.startsWith('/api')) reply.header('cache-control', 'no-store');`,
+        // Only chooses the answer
+        `if (!request.user) { if (request.url.startsWith('/api')) return reply.code(401).send(); return reply.redirect('/login'); }`,
+        `if (request.url.startsWith('/api')) { return reply.code(403).send({}); } else { return reply.code(403).send('no'); }`,
+        `if (!request.url.startsWith('/api')) return reply.code(401).send('no'); ${DENY}`,
+        // Depends on something else
+        `if (isOpen(request.url)) return; ${DENY}`,
+        `if (!isPrivate(request.url)) return; ${DENY}`,
+        `if (request.method !== 'GET') return; ${DENY}`,
+        `if (isTest && !request.url.startsWith('/admin')) return; ${DENY}`,
+        `if (!request.url) return; ${DENY}`,
+        `if (request.url.includes('?')) return; ${DENY}`,
+        `if (request.headers.host.startsWith('x')) return; ${DENY}`,
+        `if (request.url.split('/')[1] !== 'admin') return; ${DENY}`,
+        `if (request.url[1] !== 'a') return; ${DENY}`,
+        `if (!other.url.startsWith('/admin')) return; ${DENY}`,
+        `if (LIST.some(isPrefix)) return; ${DENY}`,
+        `if (!matches(request.url, '/admin')) return; ${DENY}`,
+        `if (-request.url) return; ${DENY}`,
+        `if (a ?? !request.url.startsWith('/admin')) return; ${DENY}`,
+        `let url = request.url; url = decode(url); if (!url.startsWith('/admin')) return; ${DENY}`,
+        `const [, first] = request.url.split('/'); if (first !== 'admin') return; ${DENY}`,
+      ].map((body) => `${APP} app.addHook('onRequest', async (request, reply) => { ${body} })`),
+      `${APP} app.addHook('onResponse', async (request, reply) => { if (!request.url.startsWith('/admin')) return; ${DENY} })`,
+      `${APP} app.get('/*', async (request, reply) => { if (!request.url.startsWith('/admin')) return; ${DENY} })`,
+      `function check(request) { if (!request.url.startsWith('/admin')) return; throw new Error('403') }`,
+      `${APP} app.addHook('onRequest', async () => { if (!config.url.startsWith('/admin')) return; throw new Error('Forbidden') })`,
+      `import express from 'express'; const app = express(); app.use((request, reply, next) => { if (!request.url.startsWith('/admin')) return next(); if (!request.user) return reply.status(401).end(); next() })`,
+    ],
+    invalid: [
+      ...[
+        `if (!request.url.startsWith('/admin')) return; ${DENY}`,
+        `if (!request.raw.url?.startsWith('/admin')) { return; } ${DENY}`,
+        `if (!request.originalUrl.startsWith('/admin')) return; ${DENY}`,
+        `if (request.url !== '/admin') return; ${DENY}`,
+        `if ('/admin' != request.url) return; ${DENY}`,
+        `if (request.method === 'OPTIONS' || !request.url.startsWith('/admin')) return; ${DENY}`,
+        `if (!request.url.startsWith('/a') && !request.url.startsWith('/b')) return; ${DENY}`,
+        `if (!PRIVATE.has(request.url)) return; ${DENY}`,
+        `if (!/^\\/admin/.test(request.url ?? '')) return; ${DENY}`,
+        `if (!PREFIXES.some((it) => request.url.startsWith(it))) return; ${DENY}`,
+        `const path = request.url.split('?')[0]; if (!path.startsWith('/admin')) return; ${DENY}`,
+        `const { pathname } = config; const path = new URL(request.url, base).pathname; if (path !== '/admin') return; ${DENY}`,
+        `const isAdmin = request.url.toLowerCase().startsWith('/admin'); if (!isAdmin) return; ${DENY}`,
+        `if (request.url.startsWith('/admin') && !request.user) return reply.code(401).send();`,
+        `if (request.url.startsWith('/admin')) { if (!request.user) throw new Error('Forbidden'); }`,
+        `if (request.url.startsWith('/admin')) await request.jwtVerify();`,
+        `if (request.url.startsWith('/admin')) { ${DENY} } else { request.log.info('open'); }`,
+        `if (!request.url.startsWith('/admin')) { return; } else { ${DENY} }`,
+        // `routeOptions` in another condition does not help
+        `if (!request.url.startsWith('/admin') || request.routeOptions.config.public) return; ${DENY}`,
+        `if (request.routeOptions.config.public) return; if (!request.url.startsWith('/admin')) return; ${DENY}`,
+      ].map((body): [string, string] => [
+        `${APP} app.addHook('onRequest', async (request, reply) => { ${body} })`,
+        'encoded',
+      ]),
+      [
+        `${APP} app.addHook('preHandler', (request, reply, done) => { if (!request.url.startsWith('/admin')) return done(); app.basicAuth(request, reply, done); })`,
+        'encoded',
+      ],
+      ...[
+        `if (request.url.includes('/public')) return; ${DENY}`,
+        `if (request.url.endsWith('.css')) return; ${DENY}`,
+        `if (request.url === '/health' || request.url.includes('/public')) return; ${DENY}`,
+      ].map((body): [string, string] => [
+        `${APP} app.addHook('onRequest', async (request, reply) => { ${body} })`,
+        'query',
+      ]),
+    ],
+  },
   'route-style': {
     valid: [
       `${APP} app.get('/', handler)`,
@@ -877,6 +965,15 @@ const TS_CASES: Record<string, Cases> = {
       [
         `${APP} app.get('/', { schema: { response: { 200: { type: 'object' as const } } } as const }, handler)`,
         'empty',
+      ],
+    ],
+  },
+  'no-request-url-guard': {
+    valid: [],
+    invalid: [
+      [
+        `${APP} app.addHook('onRequest', async (request, reply) => { const url = request.raw.url as string; if (!url!.startsWith('/admin')) return; ${DENY} })`,
+        'encoded',
       ],
     ],
   },
