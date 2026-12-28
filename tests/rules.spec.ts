@@ -445,6 +445,75 @@ const CASES: Record<string, Cases> = {
       ],
     ],
   },
+  'no-empty-response-schema': {
+    valid: [
+      `${APP} app.get('/', { schema: { response: { 200: { type: 'object', properties: { a: { type: 'string' } } } } } }, handler)`,
+      `${APP} app.get('/', { schema: { response: { 200: { type: 'object', additionalProperties: true } } } }, handler)`,
+      `${APP} app.get('/', { schema: { response: { 200: { type: 'object', additionalProperties: false } } } }, handler)`,
+      `${APP} app.get('/', { schema: { response: { 200: { type: 'object', properties: {} } } } }, handler)`,
+      `${APP} app.get('/', { schema: { response: { 200: { type: 'object', ...user } } } }, handler)`,
+      `${APP} app.get('/', { schema: { response: { 200: { type: 'object', [key]: {} } } } }, handler)`,
+      `${APP} app.addSchema({ $id: 'user', ...user }); app.get('/', { schema: { response: { 200: { $ref: 'user#' } } } }, handler)`,
+      `${APP} app.get('/', { schema: { response: { 200: { allOf: [{ type: 'object' }, user] } } } }, handler)`,
+      `${APP} app.get('/', { schema: { response: { 200: { type: 'array', items: { type: 'string' } } } } }, handler)`,
+      `${APP} app.get('/', { schema: { response: { 200: { type: ['string', 'null'] } } } }, handler)`,
+      // Not a schema
+      `${APP} app.get('/', { schema: { response: { 200: { type: 'string', default: { type: 'object' } } } } }, handler)`,
+      `${APP} app.post('/', { schema: { body: { type: 'object' } } }, handler)`,
+      `${APP} app.get('/', { schema: { response: { 200: user, ...errors } } }, handler)`,
+      `${APP} app.get('/', { schema: { response } }, handler)`,
+      `${APP} app.get('/', { schema }, handler)`,
+      // No body
+      `${APP} app.get('/', { schema: { response: { 204: { type: 'object' }, 302: { type: 'object' } } } }, handler)`,
+      // Another serializer
+      `${APP} app.setSerializerCompiler(compiler); app.get('/', { schema: { response: { 200: { type: 'object' } } } }, handler)`,
+      `${APP} app.get('/', { serializerCompiler, schema: { response: { 200: { type: 'object' } } } }, handler)`,
+      // Not Fastify
+      `api.get('/', { schema: { response: { 200: { type: 'object' } } } })`,
+    ],
+    invalid: [
+      [
+        `${APP} app.get('/', { schema: { response: { 200: { type: 'object' } } } }, handler)`,
+        'empty',
+      ],
+      [
+        `${APP} app.route({ method: 'GET', url: '/', schema: { response: { '2xx': { type: 'object', description: 'A user' } } }, handler })`,
+        'empty',
+      ],
+      [
+        `${APP} app.get('/', { schema: { response: { 200: { type: ['object', 'null'], required: ['a'] } } } }, handler)`,
+        'empty',
+      ],
+      [
+        `${APP} app.get('/', { schema: { response: { 200: { type: 'object', properties: { user: { type: 'object' } } } } } }, handler)`,
+        'empty',
+      ],
+      [
+        `${APP} app.get('/', { schema: { response: { 200: { type: 'array', items: { type: 'object' } } } } }, handler)`,
+        'empty',
+      ],
+      [
+        `${APP} app.get('/', { schema: { response: { 200: { type: 'array', items: [{ type: 'string' }, { type: 'object' }] } } } }, handler)`,
+        'empty',
+      ],
+      [
+        `${APP} app.get('/', { schema: { response: { 200: { anyOf: [{ type: 'object' }, { type: 'null' }] } } } }, handler)`,
+        'empty',
+      ],
+      [
+        `${APP} app.get('/', { schema: { response: { 200: { type: 'object', additionalProperties: { type: 'object' } } } } }, handler)`,
+        'empty',
+      ],
+      [
+        `${APP} app.get('/', { schema: { response: { 200: { type: 'object', patternProperties: { '^x': { type: 'object' } } } } } }, handler)`,
+        'empty',
+      ],
+      [
+        `${APP} app.get('/', { schema: { response: { 200: { content: { 'application/json': { schema: { type: 'object' } } } } } } }, handler)`,
+        'empty',
+      ],
+    ],
+  },
   'route-style': {
     valid: [
       `${APP} app.get('/', handler)`,
@@ -797,6 +866,17 @@ const TS_CASES: Record<string, Cases> = {
       [
         `${TYPES} async function get(request: FastifyRequest, reply: FastifyReply) { return reply.code(204) }`,
         'hangs',
+      ],
+    ],
+  },
+  'no-empty-response-schema': {
+    valid: [
+      `${APP} app.get('/', { schema: { response: { 200: { type: 'object', properties: {} } as const } } }, handler)`,
+    ],
+    invalid: [
+      [
+        `${APP} app.get('/', { schema: { response: { 200: { type: 'object' as const } } } as const }, handler)`,
+        'empty',
       ],
     ],
   },

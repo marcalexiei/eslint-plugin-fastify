@@ -46,6 +46,19 @@ async function statusesOf(app: FastifyInstance): Promise<Array<number>> {
 }
 
 const CHECKS: Record<string, Check> = {
+  'no-empty-response-schema': async () => {
+    const app = createFastify();
+    const user = { type: 'object' };
+    app.get('/', { schema: { response: { 200: user } } }, async () => ({ id: 1 }));
+    app.get(
+      '/right',
+      { schema: { response: { 200: { ...user, properties: { id: { type: 'integer' } } } } } },
+      async () => ({ id: 1 }),
+    );
+    const [wrong, right] = [await app.inject('/'), await app.inject('/right')];
+    expect([wrong.body, right.body]).toStrictEqual(['{}', '{"id":1}']);
+  },
+
   'no-mix-async-callback': async () => {
     const app = createFastify();
     expect(() => {
