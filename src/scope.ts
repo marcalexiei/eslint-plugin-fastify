@@ -2,6 +2,7 @@ import type { TSESTree } from '@typescript-eslint/types';
 import type { Scope } from 'eslint';
 
 import type { SourceCode } from './define-rule.ts';
+import { isFunction } from './roles.ts';
 import type { FunctionNode } from './roles.ts';
 
 /** The variable that `name` refers to in a scope, looking no further than `last`. */
@@ -24,6 +25,21 @@ export function findVariable(
   node: TSESTree.Identifier,
 ): Scope.Variable | undefined {
   return lookUp(sourceCode.getScope(node), node.name);
+}
+
+/** What `build()` gives, when `build` is in the same file and ends with a `return`. */
+export function resultOf(sourceCode: SourceCode, callee: TSESTree.Node): TSESTree.Node | null {
+  const def = callee.type === 'Identifier' ? findVariable(sourceCode, callee)?.defs[0] : undefined;
+  const fn = (def?.type === 'Variable' ? def.node.init : def?.node) as TSESTree.Node | undefined;
+  // An overload or `declare function` has no body.
+  if (def?.type === 'Parameter' || fn?.type === 'TSDeclareFunction' || !isFunction(fn)) {
+    return null;
+  }
+  if (fn.body.type !== 'BlockStatement') {
+    return fn.body;
+  }
+  const last = fn.body.body.at(-1);
+  return last?.type === 'ReturnStatement' ? last.argument : null;
 }
 
 /** Whether `node` runs as part of `fn`, not of a function nested in it. */
@@ -68,15 +84,21 @@ function loadedModule(node: TSESTree.Node | null | undefined): string | undefine
 
 export function moduleOf(
   sourceCode: SourceCode,
-  node: TSESTree.Node | undefined,
+  node: TSESTree.Node | null | undefined,
+  seen: ReadonlyArray<Scope.Variable> = [],
 ): string | undefined {
   const root = rootOf(node);
   if (root?.type !== 'Identifier') {
     return loadedModule(root);
   }
-  const def = findVariable(sourceCode, root)?.defs[0];
+  const variable = findVariable(sourceCode, root);
+  // `var a = b; var b = a`
+  if (!variable || seen.includes(variable)) {
+    return undefined;
+  }
+  const [def] = variable.defs;
   if (def?.type === 'Variable') {
-    return loadedModule(rootOf(def.node.init as TSESTree.Node | null));
+    return moduleOf(sourceCode, def.node.init as TSESTree.Node | null, [...seen, variable]);
   }
   if (def?.type !== 'ImportBinding') {
     return undefined;

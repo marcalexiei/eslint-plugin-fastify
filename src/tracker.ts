@@ -15,7 +15,7 @@ import { literalOf } from './objects.ts';
 import { createResolver } from './resolver.ts';
 import { asRole, parametersOf, propertyName, ROUTE_METHODS } from './roles.ts';
 import type { FunctionNode, Role } from './roles.ts';
-import { findVariable, isTypeAssertion, moduleOf } from './scope.ts';
+import { findVariable, isTypeAssertion, moduleOf, resultOf } from './scope.ts';
 import {
   isFastifyCall,
   isUsedAsInstance,
@@ -192,15 +192,19 @@ function createTracker(sourceCode: SourceCode, instanceNames: Array<string>): Tr
     if (node && isTypeAssertion(node)) {
       return isInstanceType(node) || isInstance(node.expression);
     }
+    // `await app.register()` gives the instance too.
+    if (node?.type === 'AwaitExpression') {
+      return isInstance(node.argument);
+    }
     if (node?.type === 'CallExpression' || node?.type === 'NewExpression') {
       const { callee } = node;
-      if (moduleOf(sourceCode, callee) === 'fastify') {
-        return true;
-      }
+      const result = resultOf(sourceCode, callee);
       return (
-        callee.type === 'MemberExpression' &&
-        RETURNS_INSTANCE.test(propertyName(callee) ?? '') &&
-        isCalledOnInstance(callee.object, node)
+        moduleOf(sourceCode, callee) === 'fastify' ||
+        (!!result && resolve(result, () => isInstance(result))) ||
+        (callee.type === 'MemberExpression' &&
+          RETURNS_INSTANCE.test(propertyName(callee) ?? '') &&
+          isCalledOnInstance(callee.object, node))
       );
     }
     if (node?.type === 'MemberExpression' && node.object.type === 'ThisExpression') {
