@@ -55,6 +55,12 @@ const CASES: Record<string, Cases> = {
       `var a = a.b; a(async () => {})`,
       `var a = b.x; var b = a.y; a(async () => {})`,
       `export default async function plugin(a, b, c) {}`,
+      `import express from 'express'; function build() { const app = express(); return app } build().register(async (a, b, c) => {})`,
+      `${APP} function build() { return app.server } build().register(async (a, b, c) => {})`,
+      `${APP} function build() { app.get('/', handler) } build().register(async (a, b, c) => {})`,
+      `function setup(build) { build().register(async (a, b, c) => {}) } setup(() => fastify())`,
+      `function a() { return b() } function b() { return a() } a().register(async (c, d, e) => {})`,
+      `import express from 'express'; const create = express; const app = create(); app.register(async (a, b, c) => {})`,
     ],
     invalid: [
       [
@@ -127,6 +133,22 @@ const CASES: Record<string, Cases> = {
       ],
       [
         `import fastify from 'fastify'; function one(x, depth) { if (!depth) all(x); x.register(async (a, b, c) => {}) } function all(x) { x.get('/', handler); one(x, 1) } all(fastify())`,
+        'mixed',
+      ],
+      [
+        `import fastify from 'fastify'; const create = fastify; create().register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `const app = build(); app.register(async (a, b, c) => {}); function build() { const x = require('fastify')(); return x }`,
+        'mixed',
+      ],
+      [
+        `import fastify from 'fastify'; const build = async () => { const x = fastify(); await x.ready(); return x }; const app = await build(); app.register(async (a, b, c) => {})`,
+        'mixed',
+      ],
+      [
+        `import fastify from 'fastify'; const build = () => fastify(); build().register(async (a, b, c) => {})`,
         'mixed',
       ],
       // Recognised by how it is used
@@ -1019,8 +1041,13 @@ const TS_CASES: Record<string, Cases> = {
       `function load(): FastifyPluginAsync { async function find(a, b, c) {} return plugin }`,
       `function load(): FastifyPluginAsync { run(async (a, b, c) => {}); return plugin }`,
       `const plugin = (async (a, b, c) => {}) as Handler`,
+      `import fastify from 'fastify'; declare function build(): unknown; build().register(async (a, b, c) => {})`,
     ],
     invalid: [
+      [
+        `import fastify from 'fastify'; declare function log(): void; function build() { return fastify() } build().register(async (a, b, c) => {})`,
+        'mixed',
+      ],
       [`import create = require('fastify'); create().register(async (a, b, c) => {})`, 'mixed'],
       [
         `function setup(app: FastifyInstance) { app.addHook('onReady', async (done) => {}) }`,

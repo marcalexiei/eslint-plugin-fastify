@@ -120,7 +120,7 @@ A handler or hook does not have to be passed to an instance in the same file. In
 
 A linter sees one file at a time and no types, so the plugin looks for any of these signs. The name does not matter, except in the last one.
 
-- **Created here:** the result of `fastify()`, however it was imported or required, also in `this.app = fastify()`
+- **Created here:** the result of `fastify()`, however it was imported or required, also in `this.app = fastify()`, or of a function in the same file that ends by returning it
 - **Passed to a plugin:** the first parameter of a function given to `register()` or `fastify-plugin`, or typed as `FastifyPluginAsync` and similar
 - **Passed to a helper:** `setup(app)`, when `setup` is in the same file
 - **Typed:** `FastifyInstance`, or a type named like it, such as `FastifyInstanceWithZod`
@@ -137,9 +137,12 @@ A linter sees one file at a time and no types, so the plugin looks for any of th
 
 - **Named `fastify`,** unless it holds something else, such as `express()`
 
-One case is left: a plugin that calls its parameter something else, and shows none of these signs.
+Two cases are left, when they show none of these signs: an app created in another file, and a plugin that calls its parameter something else.
 
 ```js
+const app = getApp(); // imported
+app.get('/', async () => 'hello');
+
 export default async function (app) {
   app.get('/', async () => 'hello');
 }
