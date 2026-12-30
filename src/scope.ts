@@ -27,12 +27,23 @@ export function findVariable(
   return lookUp(sourceCode.getScope(node), node.name);
 }
 
-/** What `build()` gives, when `build` is in the same file and ends with a `return`. */
-export function resultOf(sourceCode: SourceCode, callee: TSESTree.Node): TSESTree.Node | null {
-  const def = callee.type === 'Identifier' ? findVariable(sourceCode, callee)?.defs[0] : undefined;
+/** The function that a name refers to, when it is in the same file. */
+export function functionNamed(
+  sourceCode: SourceCode,
+  node: TSESTree.Node,
+): FunctionNode | undefined {
+  const def = node.type === 'Identifier' ? findVariable(sourceCode, node)?.defs[0] : undefined;
   const fn = (def?.type === 'Variable' ? def.node.init : def?.node) as TSESTree.Node | undefined;
   // An overload or `declare function` has no body.
-  if (def?.type === 'Parameter' || fn?.type === 'TSDeclareFunction' || !isFunction(fn)) {
+  return def?.type !== 'Parameter' && fn?.type !== 'TSDeclareFunction' && isFunction(fn)
+    ? fn
+    : undefined;
+}
+
+/** What `build()` gives, when `build` is in the same file and ends with a `return`. */
+export function resultOf(sourceCode: SourceCode, callee: TSESTree.Node): TSESTree.Node | null {
+  const fn = functionNamed(sourceCode, callee);
+  if (!fn) {
     return null;
   }
   if (fn.body.type !== 'BlockStatement') {
