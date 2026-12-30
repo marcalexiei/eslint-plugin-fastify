@@ -5,7 +5,7 @@ import type { SourceCode } from '../define-rule.ts';
 import { isWebsocketRoute, propertyOf } from '../objects.ts';
 import { chainsOfParam } from '../reply.ts';
 import { isFunction, parametersOf, propertyName } from '../roles.ts';
-import { isTypeAssertion, unwrap } from '../scope.ts';
+import { functionNamed, isTypeAssertion, unwrap } from '../scope.ts';
 
 /** Fastify refuses a body schema on GET, HEAD and TRACE, and few DELETE routes read a body. */
 const WITH_BODY = new Set(['PATCH', 'POST', 'PUT']);
@@ -35,15 +35,21 @@ function partName(name: string): string {
   return name === 'query' ? 'querystring' : name;
 }
 
+/** `response: {}` has no effect. */
+function isEmptyObject(node: TSESTree.Node): boolean {
+  const value = unwrap(node);
+  return value?.type === 'ObjectExpression' && value.properties.length === 0;
+}
+
 /** The parts of a schema, `undefined` when some are built elsewhere. */
 function partsOf(node: TSESTree.Node): Set<string> | undefined {
   const schema = unwrap(node);
   if (schema?.type !== 'ObjectExpression') {
     return undefined;
   }
-  const names = schema.properties.map((it) =>
-    it.type === 'Property' ? propertyName(it) : undefined,
-  );
+  const names = schema.properties
+    .filter((it) => it.type !== 'Property' || !isEmptyObject(it.value))
+    .map((it) => (it.type === 'Property' ? propertyName(it) : undefined));
   return names.every((it) => it !== undefined)
     ? new Set(names.map((it) => partName(it)))
     : undefined;
@@ -136,7 +142,7 @@ export const requireRouteSchema = defineRule({
           options.type === 'ObjectExpression' &&
           options.properties.every(({ type }) => type === 'Property') &&
           !schema;
-        if (isFunction(options) || hasNoSchema) {
+        if (isFunction(options) || functionNamed(sourceCode, options) || hasNoSchema) {
           report({
             node: (call.callee as TSESTree.MemberExpression).property,
             messageId: 'missing',

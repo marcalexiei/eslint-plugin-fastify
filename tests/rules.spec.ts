@@ -679,6 +679,8 @@ const CASES: Record<string, Cases> = {
       `const redis = require('redis').createClient(); redis.get(key, (_, reply) => {})`,
       `${APP} app.get('/', { schema }, handler)`,
       `${APP} app.get('/', options, handler)`,
+      `${APP} const options = { schema, handler }; app.get('/', options)`,
+      `${APP} function add(options) { app.get('/', options) }`,
       `${APP} app.get('/', { ...options }, handler)`,
       // Nest, when taken for Fastify
       `import { fastify } from './server.js'; fastify.get(Token, { strict: false })`,
@@ -692,6 +694,8 @@ const CASES: Record<string, Cases> = {
       [`${APP} app.get('/', () => 1)`, 'missing'],
       [`${APP} app.get('/', { preHandler }, handler)`, 'missing'],
       [`${APP} app.route({ method: 'GET', url: '/', handler })`, 'missing'],
+      [`${APP} app.get('/', list); async function list() {}`, 'missing'],
+      [`${APP} const list = async () => 1; app.get('/', list)`, 'missing'],
     ],
   },
   'consistent-names': {
@@ -783,6 +787,7 @@ const OPTION_CASES: Record<string, Cases> = {
       `${APP} app.get('/', { websocket: true, schema: { querystring } }, handler)`,
       `${APP} app.post('/:id', { schema: { body, params, querystring, response } }, handler)`,
       `${APP} app.post('/', { schema }, handler)`,
+      `${APP} app.get('/', { schema: { querystring, response: { 200: user } } }, handler)`,
       `${APP} app.post('/', { schema: { ...schema } }, handler)`,
       `${APP} app.post('/', { schema: { [part]: body } }, handler)`,
       `${APP} app.post('/', { schema: {}, ...options }, handler)`,
@@ -800,6 +805,7 @@ const OPTION_CASES: Record<string, Cases> = {
       [`${APP} app.get('/', () => 1)`, 'missing'],
       [`${APP} app.get('/', { schema: { querystring } }, handler)`, 'incomplete'],
       [`${APP} app.get('/', { schema: { response } }, handler)`, 'incomplete'],
+      [`${APP} app.get('/', { schema: { querystring, response: {} } }, handler)`, 'incomplete'],
       [`${APP} app.all('/', { schema: { querystring } }, handler)`, 'incomplete'],
       [`${APP} app.post('/', { schema: { querystring, response } }, handler)`, 'incomplete'],
       [
