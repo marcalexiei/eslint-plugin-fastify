@@ -42,11 +42,12 @@ The rules describe Fastify 5.12 and later.
 
 ### Style, only in `strict`
 
-| Name                                                       | Description                                                   | 💼  | 🔧  | 💡  |
-| :--------------------------------------------------------- | :------------------------------------------------------------ | :-- | :-- | :-- |
-| [consistent-names](docs/rules/consistent-names.md)         | Enforce consistent names for Fastify instances and parameters | 🔒  | 🔧  |     |
-| [require-route-schema](docs/rules/require-route-schema.md) | Require a `schema` on every route                             | 🔒  |     |     |
-| [route-style](docs/rules/route-style.md)                   | Enforce one way to declare routes                             | 🔒  | 🔧  |     |
+| Name                                                             | Description                                                   | 💼  | 🔧  | 💡  |
+| :--------------------------------------------------------------- | :------------------------------------------------------------ | :-- | :-- | :-- |
+| [consistent-names](docs/rules/consistent-names.md)               | Enforce consistent names for Fastify instances and parameters | 🔒  | 🔧  |     |
+| [require-body-schema](docs/rules/require-body-schema.md)         | Require a `body` schema on routes that read a body            | 🔒  |     |     |
+| [require-response-schema](docs/rules/require-response-schema.md) | Require a `response` schema on every route                    | 🔒  |     |     |
+| [route-style](docs/rules/route-style.md)                         | Enforce one way to declare routes                             | 🔒  | 🔧  |     |
 
 <!-- end auto-generated rules list -->
 

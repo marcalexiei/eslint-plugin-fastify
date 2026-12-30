@@ -45,6 +45,10 @@ async function statusesOf(app: FastifyInstance): Promise<Array<number>> {
   return responses.map(({ statusCode }) => statusCode);
 }
 
+async function findUser(): Promise<object> {
+  return { id: 1, passwordHash: 'x' };
+}
+
 const CHECKS: Record<string, Check> = {
   'no-empty-response-schema': async () => {
     const app = createFastify();
@@ -57,6 +61,26 @@ const CHECKS: Record<string, Check> = {
     );
     const [wrong, right] = [await app.inject('/'), await app.inject('/right')];
     expect([wrong.body, right.body]).toStrictEqual(['{}', '{"id":1}']);
+  },
+
+  'require-body-schema': async () => {
+    const app = createFastify();
+    const body = { type: 'object', required: ['name'], properties: { name: { type: 'string' } } };
+    app.post('/', { schema: { body: {} } }, async () => 1);
+    app.post('/right', { schema: { body } }, async () => 1);
+    const payload = { other: 1 };
+    const wrong = await app.inject({ method: 'POST', url: '/', payload });
+    const right = await app.inject({ method: 'POST', url: '/right', payload });
+    expect([wrong.statusCode, right.statusCode]).toStrictEqual([200, 400]);
+  },
+
+  'require-response-schema': async () => {
+    const app = createFastify();
+    const user = { type: 'object', properties: { id: { type: 'integer' } } };
+    app.get('/', { schema: { response: {} } }, findUser);
+    app.get('/right', { schema: { response: { 200: user } } }, findUser);
+    const [wrong, right] = [await app.inject('/'), await app.inject('/right')];
+    expect([wrong.body, right.body]).toStrictEqual(['{"id":1,"passwordHash":"x"}', '{"id":1}']);
   },
 
   'no-mix-async-callback': async () => {
@@ -135,7 +159,7 @@ const CHECKS: Record<string, Check> = {
 };
 
 /** Fastify behaves the same without these. */
-const STYLE = ['consistent-names', 'require-route-schema', 'route-style'];
+const STYLE = ['consistent-names', 'route-style'];
 
 describe('fastify', () => {
   it.each(Object.entries(CHECKS))('%s', async (_name, check) => {

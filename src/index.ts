@@ -4,9 +4,10 @@ import { noMixAsyncCallback } from './rules/no-mix-async-callback.ts';
 import { noRequestUrlGuard } from './rules/no-request-url-guard.ts';
 import { noUnsentReply } from './rules/no-unsent-reply.ts';
 import { noUppercaseHeader } from './rules/no-uppercase-header.ts';
+import { requireBodySchema } from './rules/require-body-schema.ts';
 import { requireHookCompletion } from './rules/require-hook-completion.ts';
+import { requireResponseSchema } from './rules/require-response-schema.ts';
 import { requireReturnReply } from './rules/require-return-reply.ts';
-import { requireRouteSchema } from './rules/require-route-schema.ts';
 import { routeStyle } from './rules/route-style.ts';
 import type { EslintConfig, OxlintConfig, RuleModule } from './types.ts';
 
@@ -17,14 +18,20 @@ const rules = {
   'no-request-url-guard': noRequestUrlGuard,
   'no-unsent-reply': noUnsentReply,
   'no-uppercase-header': noUppercaseHeader,
+  'require-body-schema': requireBodySchema,
   'require-hook-completion': requireHookCompletion,
+  'require-response-schema': requireResponseSchema,
   'require-return-reply': requireReturnReply,
-  'require-route-schema': requireRouteSchema,
   'route-style': routeStyle,
 };
 
 /** Off in `recommended`: these enforce a style. */
-const OPT_IN = new Set(['consistent-names', 'require-route-schema', 'route-style']);
+const OPT_IN = new Set([
+  'consistent-names',
+  'require-body-schema',
+  'require-response-schema',
+  'route-style',
+]);
 
 interface Plugin {
   meta: { name: string };

@@ -670,7 +670,97 @@ const CASES: Record<string, Cases> = {
       ],
     ],
   },
-  'require-route-schema': {
+  'require-body-schema': {
+    valid: [
+      `${APP} app.all('/', { schema: { querystring, response } }, handler)`,
+      `${APP} app.post('/', { schema }, handler)`,
+      `${APP} app.post('/', { schema: { ...schema } }, handler)`,
+      `${APP} app.post('/', { schema: { [part]: body } }, handler)`,
+      `${APP} app.post('/', { schema: {}, ...options }, handler)`,
+      `${APP} app.route({ method, url: '/', schema: { querystring, response }, handler })`,
+      `${APP} app.route({ method: ['POST', method], url: '/', schema: { querystring, response }, handler })`,
+      `${APP} app.route({ ...base, url: '/', schema: { querystring, response }, handler })`,
+      `${APP} app.post('/', { schema: { querystring, response } }, async (request) => close(request.params.id, request.user))`,
+      `${APP} app.post('/', { schema: { querystring, response } }, async ({ params }) => close(params))`,
+      `${APP} app.post('/', { schema: { querystring, response } }, async (request) => { const { params } = request; close(params); })`,
+      `${APP} app.route({ method: 'POST', url: '/', schema: { querystring, response }, handler: (request) => close(request.id) })`,
+      `${APP} const schema = {}; schema.body = body; app.post('/', { schema }, handler)`,
+      `${APP} app.post('/', { schema: { body } }, handler)`,
+      `${APP} app.get('/', handler)`,
+      `${APP} app.delete('/', () => 1)`,
+      `${APP} app.post('/', async () => 1)`,
+      `${APP} app.post('/', logout); async function logout(request) { return close(request.id) }`,
+      `${APP} app.post('/', options, handler)`,
+      `${APP} const options = { schema: { body } }; app.post('/', options, handler)`,
+      `${APP} const schema = { body }; app.post('/', { schema }, handler)`,
+      `${APP} const options = {}; options.schema = { body }; app.post('/', options, handler)`,
+      `${APP} const options = {}; Object.assign(options, base); app.post('/', options, handler)`,
+      `${APP} let options = {}; app.post('/', options, handler)`,
+      `${APP} app.route({ method: ['GET', 'POST'], url: '/', handler })`,
+      `courses.post('/', async (request) => save(request.body))`,
+    ],
+    invalid: [
+      [
+        `${APP} app.post('/', { ...options, schema: { querystring, response } }, handler)`,
+        'missing',
+      ],
+      [
+        `${APP} app.post('/', { schema: { querystring, response } }, async (request) => save(request))`,
+        'missing',
+      ],
+      [
+        `${APP} app.post('/', { schema: { querystring, response } }, async (request) => save(request[part]))`,
+        'missing',
+      ],
+      [
+        `${APP} app.post('/', { schema: { querystring, response } }, async ({ body }) => save(body))`,
+        'missing',
+      ],
+      [
+        `${APP} app.post('/', { schema: { querystring, response } }, async ({ id, ...rest }) => save(rest))`,
+        'missing',
+      ],
+      [
+        `${APP} app.post('/', { schema: { querystring, response } }, async (request) => { const { body } = request; save(body); })`,
+        'missing',
+      ],
+      [
+        `${APP} app.post('/', { schema: { querystring, response } }, async (...args) => save(args))`,
+        'missing',
+      ],
+      [
+        `${APP} app.post('/', { schema: { querystring, response } }, wrap(async (request) => close(request.id)))`,
+        'missing',
+      ],
+      [
+        `${APP} app.route({ method: 'POST', url: '/', schema: { querystring, response }, handler(request) { save(request.body); } })`,
+        'missing',
+      ],
+      [
+        `${APP} app.route({ method: 'put', url: '/', schema: { querystring, response }, handler })`,
+        'missing',
+      ],
+      [
+        `${APP} app.route({ method: ['POST', 'PUT'], url: '/', schema: { querystring, response }, handler })`,
+        'missing',
+      ],
+      [`${APP} app.post('/', async (request) => save(request.body))`, 'missing'],
+      [
+        `${APP} app.post('/', create); async function create(request) { save(request.body) }`,
+        'missing',
+      ],
+      [`${APP} app.put('/', { preHandler }, handler)`, 'missing'],
+      [`${APP} app.patch('/', { schema: { response } }, handler)`, 'missing'],
+      [`${APP} app.post('/', { schema: { body: {} } }, handler)`, 'missing'],
+      [
+        `${APP} const options = { schema: { response } }; app.post('/', options, handler)`,
+        'missing',
+      ],
+      [`${APP} const schema = { response }; app.post('/', { schema }, handler)`, 'missing'],
+      [`${APP} app.route({ method: 'POST', url: '/', handler })`, 'missing'],
+    ],
+  },
+  'require-response-schema': {
     valid: [
       `${APP} app.decorate('cache', new Map()); app.getDecorator('cache').get('key', () => {})`,
       `import { Hono } from 'hono'; const fastify = new Hono(); fastify.get('/', (context) => context.text('x'))`,
@@ -678,24 +768,50 @@ const CASES: Record<string, Cases> = {
       `const redis = createClient(); redis.get(key, (error, reply) => {})`,
       `const redis = require('redis').createClient(); redis.get(key, (_, reply) => {})`,
       `${APP} app.get('/', { schema }, handler)`,
-      `${APP} app.get('/', options, handler)`,
       `${APP} const options = { schema, handler }; app.get('/', options)`,
       `${APP} function add(options) { app.get('/', options) }`,
       `${APP} app.get('/', { ...options }, handler)`,
       // Nest, when taken for Fastify
       `import { fastify } from './server.js'; fastify.get(Token, { strict: false })`,
       `${APP} app.route({ method: 'GET', url: '/', schema, handler })`,
+      `${APP} app.get('/', { schema: { querystring, response: { 200: user } } }, handler)`,
+      `${APP} app.options('/', { schema: { querystring } }, handler)`,
+      `${APP} app.get('/', { websocket: true, schema: { querystring } }, handler)`,
+      `${APP} app.route({ method, url: '/', schema: { querystring }, handler })`,
+      `${APP} app.route({ ...base, url: '/', schema: { querystring }, handler })`,
+      `${APP} app.get('/', { schema: { response } }, handler)`,
+      `${APP} app.head('/', handler)`,
+      `${APP} app.get('/', { websocket: true }, handler)`,
+      `${APP} app.get('/', options, handler)`,
+      `${APP} const options = { schema: { response } }; app.get('/', options, handler)`,
+      `courses.get('/', () => 1)`,
     ],
     invalid: [
       [
         `import fastify from 'fastify'; let app; before(() => { app = fastify().register(x) }); app.get('/', () => 1)`,
         'missing',
       ],
-      [`${APP} app.get('/', () => 1)`, 'missing'],
       [`${APP} app.get('/', { preHandler }, handler)`, 'missing'],
       [`${APP} app.route({ method: 'GET', url: '/', handler })`, 'missing'],
       [`${APP} app.get('/', list); async function list() {}`, 'missing'],
+      [`${APP} const options = { preHandler }; app.get('/', options, handler)`, 'missing'],
       [`${APP} const list = async () => 1; app.get('/', list)`, 'missing'],
+      [`${APP} app.all('/', { schema: { querystring } }, handler)`, 'missing'],
+      [
+        `${APP} app.route({ method: ['GET', 'HEAD'], url: '/', schema: { querystring }, handler })`,
+        'missing',
+      ],
+      [`${APP} app.get('/', () => 1)`, 'missing'],
+      [`${APP} app.delete('/', remove); async function remove() {}`, 'missing'],
+      [`${APP} app.get('/', { schema: { response: {} } }, handler)`, 'missing'],
+      [
+        `${APP} const options = { schema: { querystring } }; app.get('/', options, handler)`,
+        'missing',
+      ],
+      [
+        `${APP} app.route({ method: 'GET', url: '/', schema: { querystring }, handler })`,
+        'missing',
+      ],
     ],
   },
   'consistent-names': {
@@ -774,103 +890,6 @@ const OPTION_CASES: Record<string, Cases> = {
       ],
     ],
   },
-  'require-route-schema': {
-    options: [{ require: ['body', 'params', 'response', 'querystring'] }],
-    valid: [
-      `${APP} app.get('/', { schema: { query, response } }, handler)`,
-      `${APP} app.delete('/', { schema: { querystring, response } }, handler)`,
-      `${APP} app.all('/', { schema: { querystring, response } }, handler)`,
-      `${APP} app.head('/', { schema: { querystring } }, handler)`,
-      `${APP} app.options('/', { schema: { querystring } }, handler)`,
-      `${APP} app.get('/a::b', { schema: { querystring, response } }, handler)`,
-      `${APP} app.get(url, { schema: { querystring, response } }, handler)`,
-      `${APP} app.get('/', { websocket: true, schema: { querystring } }, handler)`,
-      `${APP} app.post('/:id', { schema: { body, params, querystring, response } }, handler)`,
-      `${APP} app.post('/', { schema }, handler)`,
-      `${APP} app.get('/', { schema: { querystring, response: { 200: user } } }, handler)`,
-      `${APP} app.post('/', { schema: { ...schema } }, handler)`,
-      `${APP} app.post('/', { schema: { [part]: body } }, handler)`,
-      `${APP} app.post('/', { schema: {}, ...options }, handler)`,
-      `${APP} app.route({ method: ['GET', 'POST'], url: '/', schema: { querystring, response }, handler })`,
-      `${APP} app.route({ method, url: '/', schema: { querystring }, handler })`,
-      `${APP} app.route({ method: ['POST', method], url: '/', schema: { querystring }, handler })`,
-      `${APP} app.route({ ...base, url: '/', schema: { querystring }, handler })`,
-      `${APP} app.post('/', { schema: { querystring, response } }, async () => 1)`,
-      `${APP} app.post('/', { schema: { querystring, response } }, async (request) => close(request.params.id, request.user))`,
-      `${APP} app.post('/', { schema: { querystring, response } }, async ({ params }) => close(params))`,
-      `${APP} app.post('/', { schema: { querystring, response } }, async (request) => { const { params } = request; close(params); })`,
-      `${APP} app.route({ method: 'POST', url: '/', schema: { querystring, response }, handler: (request) => close(request.id) })`,
-    ],
-    invalid: [
-      [`${APP} app.get('/', () => 1)`, 'missing'],
-      [`${APP} app.get('/', { schema: { querystring } }, handler)`, 'incomplete'],
-      [`${APP} app.get('/', { schema: { response } }, handler)`, 'incomplete'],
-      [`${APP} app.get('/', { schema: { querystring, response: {} } }, handler)`, 'incomplete'],
-      [`${APP} app.all('/', { schema: { querystring } }, handler)`, 'incomplete'],
-      [`${APP} app.post('/', { schema: { querystring, response } }, handler)`, 'incomplete'],
-      [
-        `${APP} app.post('/', { ...options, schema: { querystring, response } }, handler)`,
-        'incomplete',
-      ],
-      [`${APP} app.head('/:id', { schema: { querystring } }, handler)`, 'incomplete'],
-      [
-        `${APP} app.get(\`/\${name}/:id\`, { schema: { querystring, response } }, handler)`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.post('/', { schema: { querystring, response } }, async (request) => save(request.body))`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.post('/', { schema: { querystring, response } }, async (request) => save(request))`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.post('/', { schema: { querystring, response } }, async (request) => save(request[part]))`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.post('/', { schema: { querystring, response } }, async ({ body }) => save(body))`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.post('/', { schema: { querystring, response } }, async ({ id, ...rest }) => save(rest))`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.post('/', { schema: { querystring, response } }, async (request) => { const { body } = request; save(body); })`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.post('/', { schema: { querystring, response } }, async (...args) => save(args))`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.post('/', { schema: { querystring, response } }, wrap(async (request) => close(request.id)))`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.route({ method: 'POST', url: '/', schema: { querystring, response }, handler(request) { save(request.body); } })`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.route({ method: 'put', url: '/', schema: { querystring, response }, handler })`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.route({ method: ['POST', 'PUT'], url: '/', schema: { querystring, response }, handler })`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.route({ method: ['GET', 'HEAD'], url: '/', schema: { querystring }, handler })`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.route({ method, path: '/:id', schema: { querystring }, handler })`,
-        'incomplete',
-      ],
-    ],
-  },
   'route-style': {
     options: ['route'],
     valid: [
@@ -925,6 +944,22 @@ const OPTION_CASES: Record<string, Cases> = {
 const TYPES = `import type { FastifyReply, FastifyRequest, HookHandlerDoneFunction, RouteHandler, RouteHandlerMethod, RouteOptions } from 'fastify';`;
 
 const TS_CASES: Record<string, Cases> = {
+  'require-body-schema': {
+    valid: [
+      `${APP} app.post('/', { schema: { body } as const }, handler)`,
+      `${APP} app.post('/', { schema: {} }, async (request) => close((request as Authenticated).user))`,
+    ],
+    invalid: [
+      [
+        `${APP} app.post('/', { schema: {} }, async (request) => save((request as Authenticated).body))`,
+        'missing',
+      ],
+      [
+        `${APP} app.route({ method: 'POST' as const, url: '/', schema: { response } satisfies FastifySchema, handler })`,
+        'missing',
+      ],
+    ],
+  },
   'require-return-reply': {
     valid: [
       `import type { RouteHandler } from 'hono'; const get: RouteHandler = async (request, reply) => { reply.send() }`,
@@ -1002,23 +1037,6 @@ const TS_CASES: Record<string, Cases> = {
       [
         `${APP} app.addHook('onRequest', async (request, reply) => { const url = request.raw.url as string; if (!url!.startsWith('/admin')) return; ${DENY} })`,
         'encoded',
-      ],
-    ],
-  },
-  'require-route-schema': {
-    options: [{ require: ['body'] }],
-    valid: [
-      `${APP} app.post('/', { schema: { body } as const }, handler)`,
-      `${APP} app.post('/', { schema: {} }, async (request) => close((request as Authenticated).user))`,
-    ],
-    invalid: [
-      [
-        `${APP} app.post('/', { schema: {} }, async (request) => save((request as Authenticated).body))`,
-        'incomplete',
-      ],
-      [
-        `${APP} app.route({ method: 'POST' as const, url: '/', schema: { response } satisfies FastifySchema, handler })`,
-        'incomplete',
       ],
     ],
   },
