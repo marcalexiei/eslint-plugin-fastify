@@ -25,7 +25,7 @@ const rules = {
   'route-style': routeStyle,
 };
 
-/** Off in `recommended`: these enforce a style. */
+/** Off in `recommended`: these ask for schemas, or enforce a style. */
 const OPT_IN = new Set([
   'consistent-names',
   'require-body-schema',

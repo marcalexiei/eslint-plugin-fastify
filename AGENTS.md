@@ -60,7 +60,7 @@ Check what Fastify really does with a script before you write the message.
 `tests/fastify.spec.ts` runs the mistake behind each rule on real Fastify.
 Each rule has a page in `docs/rules`. `tests/docs.spec.ts` lints its examples, and checks its links to the Fastify docs.
 `eslint-doc-generator` writes the table in the README and the header of each page: run `pnpm build:docs` after adding a rule.
-The plugin stays small: no rule for what Fastify or TypeScript already reports. Style rules stay out of `recommended`: list them in `OPT_IN`.
+The plugin stays small: no rule for what Fastify or TypeScript already reports. Rules that ask for schemas or enforce a style stay out of `recommended`: list them in `OPT_IN`.
 
 ## Changesets
 

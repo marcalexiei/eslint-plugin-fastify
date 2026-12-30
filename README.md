@@ -40,14 +40,19 @@ The rules describe Fastify 5.12 and later.
 | [require-hook-completion](docs/rules/require-hook-completion.md)   | Require sync hooks to call `done`, return a promise or reply            | ✅ 🔒 |     |     |
 | [require-return-reply](docs/rules/require-return-reply.md)         | Require async handlers and hooks to return or await the reply they send | ✅ 🔒 |     | 💡  |
 
+### Schemas, only in `strict`
+
+| Name                                                             | Description                                        | 💼  | 🔧  | 💡  |
+| :--------------------------------------------------------------- | :------------------------------------------------- | :-- | :-- | :-- |
+| [require-body-schema](docs/rules/require-body-schema.md)         | Require a `body` schema on routes that read a body | 🔒  |     |     |
+| [require-response-schema](docs/rules/require-response-schema.md) | Require a `response` schema on every route         | 🔒  |     |     |
+
 ### Style, only in `strict`
 
-| Name                                                             | Description                                                   | 💼  | 🔧  | 💡  |
-| :--------------------------------------------------------------- | :------------------------------------------------------------ | :-- | :-- | :-- |
-| [consistent-names](docs/rules/consistent-names.md)               | Enforce consistent names for Fastify instances and parameters | 🔒  | 🔧  |     |
-| [require-body-schema](docs/rules/require-body-schema.md)         | Require a `body` schema on routes that read a body            | 🔒  |     |     |
-| [require-response-schema](docs/rules/require-response-schema.md) | Require a `response` schema on every route                    | 🔒  |     |     |
-| [route-style](docs/rules/route-style.md)                         | Enforce one way to declare routes                             | 🔒  | 🔧  |     |
+| Name                                               | Description                                                   | 💼  | 🔧  | 💡  |
+| :------------------------------------------------- | :------------------------------------------------------------ | :-- | :-- | :-- |
+| [consistent-names](docs/rules/consistent-names.md) | Enforce consistent names for Fastify instances and parameters | 🔒  | 🔧  |     |
+| [route-style](docs/rules/route-style.md)           | Enforce one way to declare routes                             | 🔒  | 🔧  |     |
 
 <!-- end auto-generated rules list -->
 
@@ -85,7 +90,7 @@ export default [
 ];
 ```
 
-`fastify.configs.strict` adds the style rules.
+`fastify.configs.strict` adds the schema and style rules.
 
 ## Oxlint
 
@@ -103,7 +108,7 @@ export default defineConfig({
 });
 ```
 
-`fastify.configs.oxlintStrict` adds the style rules. The configs without `oxlint` in their name are for ESLint only.
+`fastify.configs.oxlintStrict` adds the schema and style rules. The configs without `oxlint` in their name are for ESLint only.
 
 In `.oxlintrc.json`, add `"jsPlugins": ["eslint-plugin-fastify"]` and list the rules one by one, such as `"fastify/require-return-reply": "error"`.
 
