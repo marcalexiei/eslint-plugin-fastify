@@ -13,6 +13,7 @@ function isPassedOn(chain: Chain): boolean {
 export const noUnsentReply = defineRule({
   name: 'no-unsent-reply',
   description: 'Disallow returning or awaiting an unsent `reply`',
+  heuristics: true,
   messages: { hangs: 'This reply is never sent, so the request hangs: call `.send()`.' },
   create: ({ sourceCode, tracker, report }) => ({
     ':function': (fn: FunctionNode): void => {

@@ -51,6 +51,7 @@ function mayUseBody(sourceCode: SourceCode, node: TSESTree.Node | undefined): bo
 export const requireBodySchema = defineRule({
   name: 'require-body-schema',
   description: 'Require a `body` schema on routes that read a body',
+  heuristics: true,
   type: 'suggestion',
   messages: { missing: 'Add a `body` schema, or Fastify accepts any body here.' },
   create: ({ report, ...context }) => ({

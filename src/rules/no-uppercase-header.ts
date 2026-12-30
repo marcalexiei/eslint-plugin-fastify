@@ -8,6 +8,7 @@ import type { FunctionNode } from '../roles.ts';
 export const noUppercaseHeader = defineRule({
   name: 'no-uppercase-header',
   description: 'Disallow capital letters in request header names',
+  heuristics: true,
   fixable: 'code',
   messages: {
     uppercase: '`{{name}}` is always `undefined`: Node.js lowercases header names.',

@@ -6,6 +6,8 @@
 
 💡 This rule is manually fixable by [editor suggestions](https://eslint.org/docs/latest/use/core-concepts#rule-suggestions).
 
+🔍 This rule finds Fastify code with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so it may miss some, or take other code for it.
+
 <!-- end auto-generated rule header -->
 
 ## Why

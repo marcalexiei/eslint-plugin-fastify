@@ -4,6 +4,8 @@
 
 💼 This rule is enabled in the 🔒 `strict` config.
 
+🔍 This rule finds Fastify code with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so it may miss some, or take other code for it.
+
 <!-- end auto-generated rule header -->
 
 ## Why
@@ -34,7 +36,7 @@ fastify.get('/users/:id', { schema: { response: { 200: userSchema } } }, async (
 
 ## Good to know
 
-- Not in `recommended`: it is a convention.
+- Not in `recommended`: a route without one works, and may have nothing to hide.
 - `HEAD`, `OPTIONS`, `TRACE` and WebSocket routes are not checked.
 - An empty schema, `response: {}`, counts as missing: it has no effect.
 - Options from another file may have a schema, so they are not reported.

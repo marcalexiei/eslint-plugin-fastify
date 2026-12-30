@@ -2,7 +2,7 @@
 export interface RuleModule {
   meta: {
     type: 'problem' | 'suggestion';
-    docs: { description: string; url: string };
+    docs: { description: string; url: string; heuristics: boolean };
     messages: Record<string, string>;
     schema: Array<object>;
     fixable?: 'code';

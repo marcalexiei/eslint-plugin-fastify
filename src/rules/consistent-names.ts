@@ -39,6 +39,7 @@ function fixOf(variable: Scope.Variable, owner: TSESTree.Node, name: string): Fi
 export const consistentNames = defineRule({
   name: 'consistent-names',
   description: 'Enforce consistent names for Fastify instances and parameters',
+  heuristics: true,
   type: 'suggestion',
   fixable: 'code',
   messages: { rename: 'Rename `{{found}}` to `{{name}}`.' },

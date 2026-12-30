@@ -11,6 +11,7 @@ type Range = TSESTree.Range;
 export const routeStyle = defineRule({
   name: 'route-style',
   description: 'Enforce one way to declare routes',
+  heuristics: true,
   type: 'suggestion',
   fixable: 'code',
   messages: {

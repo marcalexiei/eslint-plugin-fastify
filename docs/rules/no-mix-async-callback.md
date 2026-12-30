@@ -4,6 +4,8 @@
 
 💼 This rule is enabled in the following configs: ✅ `recommended`, 🔒 `strict`.
 
+🔍 This rule finds Fastify code with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so it may miss some, or take other code for it.
+
 <!-- end auto-generated rule header -->
 
 ## Why

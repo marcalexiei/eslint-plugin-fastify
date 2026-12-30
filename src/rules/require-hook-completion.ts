@@ -41,6 +41,7 @@ function isOnlySentInIf(node: TSESTree.Node, chains: Array<Chain>): boolean {
 export const requireHookCompletion = defineRule({
   name: 'require-hook-completion',
   description: 'Require sync hooks to call `done`, return a promise or reply',
+  heuristics: true,
   messages: {
     hangs: 'This `{{role}}` hook never ends: call `done`, make it async, or send a reply.',
     hangsLate: 'This `{{role}}` hook never ends: call `done` or make it async.',

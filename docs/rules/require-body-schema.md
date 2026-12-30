@@ -4,11 +4,13 @@
 
 💼 This rule is enabled in the 🔒 `strict` config.
 
+🔍 This rule finds Fastify code with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so it may miss some, or take other code for it.
+
 <!-- end auto-generated rule header -->
 
 ## Why
 
-Without a `body` schema, Fastify passes on any body it can parse, so the handler has to check it.
+Without a `body` schema, Fastify passes on any body it can parse, so the handler has to check it. With one, it answers 400 to a request that does not match, unless you change that.
 
 ## Wrong
 
@@ -34,7 +36,7 @@ fastify.post('/users', { schema: { body: userSchema } }, async (request) =>
 
 ## Good to know
 
-- Not in `recommended`: it is a convention.
+- Not in `recommended`: the handler may check the body itself.
 - Only `POST`, `PUT` and `PATCH` are checked. A route with several methods needs a `body` only if all of them are: Fastify refuses a `body` schema on `GET`, `HEAD` and `TRACE`.
 - Routes whose handler reads no body are skipped, when the handler is in the same file and does not pass `request` on. Elsewhere, disable the rule on routes such as `POST /logout`.
 - No `body` is asked for uploads read with `request.file()`: `request.body` is empty there, so a schema would refuse them.

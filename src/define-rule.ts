@@ -38,6 +38,8 @@ interface Context {
 interface Definition {
   name: string;
   description: string;
+  /** Whether it may miss Fastify code, or take other code for it. */
+  heuristics: boolean;
   type?: 'problem' | 'suggestion';
   messages: Record<string, string>;
   fixable?: 'code';
@@ -49,6 +51,7 @@ interface Definition {
 export function defineRule({
   name,
   description,
+  heuristics,
   type = 'problem',
   schema = [],
   create,
@@ -61,6 +64,7 @@ export function defineRule({
       schema,
       docs: {
         description,
+        heuristics,
         url: `https://github.com/marcalexiei/eslint-plugin-fastify/blob/main/docs/rules/${name}.md`,
       },
     },

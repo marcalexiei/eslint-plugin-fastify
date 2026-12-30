@@ -12,6 +12,7 @@ function isCallback(node: TSESTree.Parameter): boolean {
 export const noMixAsyncCallback = defineRule({
   name: 'no-mix-async-callback',
   description: 'Disallow `done` in async hooks and plugins',
+  heuristics: true,
   messages: { mixed: 'Async {{role}} must not take `done`: return or throw instead.' },
   create: ({ tracker, report }) => ({
     ':function[async=true]': (fn: FunctionNode): void => {

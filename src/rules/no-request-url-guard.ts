@@ -166,6 +166,7 @@ function functionAround(node: TSESTree.Node): FunctionNode | undefined {
 export const noRequestUrlGuard = defineRule({
   name: 'no-request-url-guard',
   description: 'Disallow access checks based on `request.url`',
+  heuristics: true,
   messages: {
     encoded:
       'An encoded URL, such as `/%61dmin`, skips this check: use `request.routeOptions.url`.',
