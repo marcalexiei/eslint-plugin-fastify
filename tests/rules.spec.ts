@@ -672,6 +672,7 @@ const CASES: Record<string, Cases> = {
   },
   'require-body-schema': {
     valid: [
+      `${APP} app.post('/', { schema: undefined, ...options }, handler)`,
       `${APP} app.all('/', { schema: { querystring, response } }, handler)`,
       `${APP} app.post('/', { schema }, handler)`,
       `${APP} app.post('/', { schema: { ...schema } }, handler)`,
@@ -700,6 +701,8 @@ const CASES: Record<string, Cases> = {
       `courses.post('/', async (request) => save(request.body))`,
     ],
     invalid: [
+      [`${APP} app.post('/', { schema: undefined }, handler)`, 'missing'],
+      [`${APP} app.post('/', { schema: { body: undefined } }, handler)`, 'missing'],
       [
         `${APP} app.post('/', { ...options, schema: { querystring, response } }, handler)`,
         'missing',
@@ -762,6 +765,7 @@ const CASES: Record<string, Cases> = {
   },
   'require-response-schema': {
     valid: [
+      `${APP} app.get('/', { schema: undefined, ...options }, handler)`,
       `${APP} app.decorate('cache', new Map()); app.getDecorator('cache').get('key', () => {})`,
       `import { Hono } from 'hono'; const fastify = new Hono(); fastify.get('/', (context) => context.text('x'))`,
       `import express from 'express'; express().get('/a', (request, reply) => {}).get('/b', (request, reply) => {})`,
@@ -787,6 +791,8 @@ const CASES: Record<string, Cases> = {
       `courses.get('/', () => 1)`,
     ],
     invalid: [
+      [`${APP} app.get('/', { schema: undefined }, handler)`, 'missing'],
+      [`${APP} app.get('/', { schema: { response: undefined } }, handler)`, 'missing'],
       [
         `import fastify from 'fastify'; let app; before(() => { app = fastify().register(x) }); app.get('/', () => 1)`,
         'missing',
@@ -1058,6 +1064,8 @@ const TS_CASES: Record<string, Cases> = {
   },
   'no-mix-async-callback': {
     valid: [
+      `type App = Express | Main; type Main = App; function setup(x: App, y: Fastify) { x.register(async (a, b, c) => {}) }`,
+      `type App = { x: FastifyInstance }; function setup(x: App) { x.register(async (a, b, c) => {}) }`,
       `${APP} app.addHook('preHandler', async function (this: FastifyInstance, request, reply) {})`,
       `export default async function audit(log: FastifyLoggerInstance, options, done) {}`,
       `function format(x: Registry) { x.register(async (a, b, c) => {}) } format(fastify)`,
@@ -1124,6 +1132,14 @@ const TS_CASES: Record<string, Cases> = {
       [`let x: FastifyInstance | undefined = build(); x?.register(async (a, b, c) => {})`, 'mixed'],
       [`function setup(x: fastify.FastifyInstance) { x.register(async (a, b, c) => {}) }`, 'mixed'],
       [`function setup(x: FastifyInstanceWithZod) { x.register(async (a, b, c) => {}) }`, 'mixed'],
+      [
+        `type App = FastifyInstance; function setup(x: App) { x.register(async (a, b, c) => {}) }`,
+        'mixed',
+      ],
+      [
+        `type App = Base | null; type Base = FastifyInstance<Server>; function setup(x: App) { x.register(async (a, b, c) => {}) }`,
+        'mixed',
+      ],
       [`export default (async (x, options, done) => {}) satisfies FastifyPluginAsync`, 'mixed'],
       [`export default (async (x, options, done) => {}) as FastifyPluginAsync<Options>`, 'mixed'],
     ],
