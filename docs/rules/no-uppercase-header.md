@@ -6,6 +6,8 @@
 
 🔧 This rule is automatically fixable by the [`--fix` CLI option](https://eslint.org/docs/latest/user-guide/command-line-interface#--fix).
 
+🔍 This rule finds Fastify code with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so it may miss some, or take other code for it.
+
 <!-- end auto-generated rule header -->
 
 ## Why
@@ -39,7 +41,6 @@ fastify.get('/', async (request) => {
 ## Good to know
 
 - Not reported when the file sets that name itself on a `headers` object, such as `request.headers['X-User'] = user`.
-- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 

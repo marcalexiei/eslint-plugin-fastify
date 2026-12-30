@@ -6,6 +6,8 @@
 
 💡 This rule is manually fixable by [editor suggestions](https://eslint.org/docs/latest/use/core-concepts#rule-suggestions).
 
+🔍 This rule finds Fastify code with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so it may miss some, or take other code for it.
+
 <!-- end auto-generated rule header -->
 
 ## Why
@@ -62,7 +64,6 @@ fastify.get('/users/:id', async (request, reply) => {
 
 - The suggestion is `return` for a guard, and `await` elsewhere. There is none where neither is safe, such as in a loop with another `send()` after it.
 - A reply sent from a nested callback is fine when the function also has `return reply` or `await reply`.
-- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 

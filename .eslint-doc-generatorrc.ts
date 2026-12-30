@@ -3,8 +3,13 @@ import type { Rule } from 'eslint';
 import type { GenerateOptions } from 'eslint-doc-generator';
 import { format } from 'oxfmt';
 
-async function formatMarkdown(content: string): Promise<string> {
-  const { code } = await format('docs.md', content, defineConfig());
+const HEADER_END = '<!-- end auto-generated rule header -->';
+const HEURISTICS =
+  '🔍 This rule finds Fastify code with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so it may miss some, or take other code for it.';
+
+async function postprocess(content: string): Promise<string> {
+  const withNotice = content.replace(HEADER_END, `${HEURISTICS}\n\n${HEADER_END}`);
+  const { code } = await format('docs.md', withNotice, defineConfig());
   return code;
 }
 
@@ -23,7 +28,7 @@ const config: GenerateOptions = {
       title,
       rules: rules.filter((rule) => sectionOf(rule) === title),
     })),
-  postprocess: formatMarkdown,
+  postprocess,
 };
 
 export default config;

@@ -6,6 +6,8 @@
 
 🔧 This rule is automatically fixable by the [`--fix` CLI option](https://eslint.org/docs/latest/user-guide/command-line-interface#--fix).
 
+🔍 This rule finds Fastify code with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so it may miss some, or take other code for it.
+
 <!-- end auto-generated rule header -->
 
 ## Why
@@ -65,7 +67,6 @@ An option you leave out keeps its default, and an empty list accepts any name.
 - Parameters are checked in plugins, hooks, handlers and error handlers. Other functions only have their instance checked.
 - The plugin uses the names `fastify` and `reply` to recognise Fastify. If you choose another name than `fastify`, add it to the [`instanceNames` setting](../../README.md#what-counts-as-a-fastify-instance) too.
 - Not fixed where the variable is exported, where the new name would mean something else, or where the old name belongs to another parameter: `done` for the error may be a mistake.
-- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 

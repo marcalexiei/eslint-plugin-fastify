@@ -4,6 +4,8 @@
 
 💼 This rule is enabled in the following configs: ✅ `recommended`, 🔒 `strict`.
 
+🔍 This rule finds Fastify code with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so it may miss some, or take other code for it.
+
 <!-- end auto-generated rule header -->
 
 ## Why
@@ -47,7 +49,6 @@ fastify.get(
 - `properties: {}` and `additionalProperties: false` say that the object is empty on purpose, so they are not reported.
 - Files that mention `serializerCompiler` are not checked: another serializer may keep everything. If it is set in another file, turn this rule off.
 - Schemas in a variable are not checked.
-- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 
