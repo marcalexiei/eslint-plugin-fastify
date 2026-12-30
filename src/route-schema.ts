@@ -16,16 +16,21 @@ function methodsOf(options: TSESTree.Node): Array<string> | undefined {
   return methods.every((it) => it !== undefined) ? methods : undefined;
 }
 
-/** `response: {}` has no effect. */
-function isEmptyObject(node: TSESTree.Node): boolean {
+function isUndefined(node: TSESTree.Node): boolean {
   const value = unwrap(node);
-  return value?.type === 'ObjectExpression' && value.properties.length === 0;
+  return value?.type === 'Identifier' && value.name === 'undefined';
+}
+
+/** `response: {}` has no effect. */
+function isEmpty(node: TSESTree.Node): boolean {
+  const value = unwrap(node);
+  return isUndefined(node) || (value?.type === 'ObjectExpression' && value.properties.length === 0);
 }
 
 /** The parts of a schema, `undefined` when some are built elsewhere. */
 function partsOf(schema: TSESTree.ObjectExpression): Array<string> | undefined {
   const names = schema.properties
-    .filter((it) => it.type !== 'Property' || !isEmptyObject(it.value))
+    .filter((it) => it.type !== 'Property' || !isEmpty(it.value))
     .map((it) => (it.type === 'Property' ? propertyName(it) : undefined));
   return names.every((it) => it !== undefined) ? names : undefined;
 }
@@ -99,7 +104,10 @@ export function routeSchemaOf(
     options?.properties
       .slice(options.properties.indexOf(property))
       .every(({ type }) => type === 'Property');
-  const schema = isLast ? objectOf(sourceCode, tracker, property.value) : undefined;
-  const parts = schema && partsOf(schema);
-  return parts && property ? { node: property.key, options, methods, parts } : undefined;
+  if (!isLast) {
+    return undefined;
+  }
+  const schema = objectOf(sourceCode, tracker, property.value);
+  const parts = isUndefined(property.value) ? [] : schema && partsOf(schema);
+  return parts ? { node: property.key, options, methods, parts } : undefined;
 }

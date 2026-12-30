@@ -124,7 +124,7 @@ A linter sees one file at a time and no types, so the plugin looks for any of th
 - **Created here:** the result of `fastify()`, however it was imported or required, also in `this.app = fastify()`, or of a function in the same file that ends by returning it
 - **Passed to a plugin:** the first parameter of a function given to `register()` or `fastify-plugin`, or typed as `FastifyPluginAsync` and similar
 - **Passed to a helper:** `setup(app)`, when `setup` is in the same file
-- **Typed:** `FastifyInstance`, or a type named like it, such as `FastifyInstanceWithZod`
+- **Typed:** `FastifyInstance`, a type named like it, such as `FastifyInstanceWithZod`, or one that stands for it in the same file, such as `type App = FastifyInstance`
 - **Used like one:** something in the file calls it in a way that points to Fastify
 
   ```js
@@ -138,7 +138,7 @@ A linter sees one file at a time and no types, so the plugin looks for any of th
 
 - **Named `fastify`,** unless it holds something else, such as `express()`
 
-Two cases are left, when they show none of these signs: an app created in another file, and a plugin that calls its parameter something else.
+Without any of these signs, the plugin misses the instance. The usual cases are an app created in another file, a plugin that calls its parameter something else, and a type such as `typeof app` or an imported `App`.
 
 ```js
 const app = getApp(); // imported

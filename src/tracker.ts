@@ -190,7 +190,7 @@ function createTracker(sourceCode: SourceCode, instanceNames: Array<string>): Tr
 
   function isInstance(node: TSESTree.Node | null | undefined): boolean {
     if (node && isTypeAssertion(node)) {
-      return isInstanceType(node) || isInstance(node.expression);
+      return isInstanceType(sourceCode, node) || isInstance(node.expression);
     }
     // `await app.register()` gives the instance too.
     if (node?.type === 'AwaitExpression') {
@@ -214,7 +214,7 @@ function createTracker(sourceCode: SourceCode, instanceNames: Array<string>): Tr
         !!body &&
         resolve(`${body.range[0]} ${name}`, () =>
           sourcesOfMember(sourceCode, body, name).some(
-            (it) => isInstanceType(it) || isInstance(it),
+            (it) => isInstanceType(sourceCode, it) || isInstance(it),
           ),
         )
       );
@@ -249,7 +249,7 @@ function createTracker(sourceCode: SourceCode, instanceNames: Array<string>): Tr
     if (!def) {
       return false;
     }
-    if (isInstanceType(def.name as TSESTree.Node)) {
+    if (isInstanceType(sourceCode, def.name as TSESTree.Node)) {
       return true;
     }
     if (isOtherServer(sourceCode, variable) || isPrimitive(def.name as TSESTree.Node)) {

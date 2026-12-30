@@ -3,7 +3,7 @@ import type { TSESTree } from '@typescript-eslint/types';
 import type { SourceCode } from './define-rule.ts';
 import { asRole, isFunction, parametersOf } from './roles.ts';
 import type { FunctionNode, Role } from './roles.ts';
-import { isTypeAssertion, moduleOf } from './scope.ts';
+import { findVariable, isTypeAssertion, moduleOf } from './scope.ts';
 
 /** The names in a type: two in `Server | FastifyInstance`. */
 function namesIn(type: TSESTree.Node | undefined): Array<TSESTree.EntityName> {
@@ -37,10 +37,27 @@ export function hasType(node: TSESTree.Node, pattern: RegExp): boolean {
   return annotationsOf(node).some((it) => pattern.test(typeName(it)));
 }
 
+/** What a name stands for in this file: `FastifyInstance` in `type App = FastifyInstance`. */
+function aliasedBy(sourceCode: SourceCode, name: TSESTree.EntityName): Array<TSESTree.EntityName> {
+  const variable = name.type === 'Identifier' ? findVariable(sourceCode, name) : undefined;
+  const alias = variable?.defs[0]?.node as TSESTree.Node | undefined;
+  return alias?.type === 'TSTypeAliasDeclaration' ? namesIn(alias.typeAnnotation) : [];
+}
+
 /** `FastifyInstance`, and what projects derive from it, such as `FastifyInstanceWithZod`. */
-export function isInstanceType(node: TSESTree.Node): boolean {
-  // `FastifyLoggerInstance` is a logger, `FastifyRedisNamespacedInstance` a client.
-  return hasType(node, /^Fastify(?!Logger|Redis|Valkey)\w*Instance/);
+export function isInstanceType(sourceCode: SourceCode, node: TSESTree.Node): boolean {
+  const names = new Set(annotationsOf(node));
+  // A set also visits what is added on the way, and each name once.
+  for (const name of names) {
+    // `FastifyLoggerInstance` is a logger, `FastifyRedisNamespacedInstance` a client.
+    if (/^Fastify(?!Logger|Redis|Valkey)\w*Instance/.test(typeName(name))) {
+      return true;
+    }
+    for (const it of aliasedBy(sourceCode, name)) {
+      names.add(it);
+    }
+  }
+  return false;
 }
 
 /** `ms: number` */
