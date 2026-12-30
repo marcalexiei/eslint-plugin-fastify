@@ -19,12 +19,11 @@ pnpm test:cli       # run the built plugin in the Oxlint CLI (needs a build firs
 pnpm typecheck      # tsc
 pnpm lint           # oxlint, with type checking
 pnpm lint:docs      # check that build:docs has nothing to update (needs a build first)
-pnpm lint:md        # eslint, only for Markdown
-pnpm lint:links     # lint:md, plus every external link (needs the network)
+pnpm lint:md        # eslint, only for Markdown and its local links
 pnpm lint:knip      # unused code and dependencies
 pnpm lint:publish   # attw over the packed tarball (needs a build first)
 pnpm format         # oxfmt
-pnpm validate       # everything above, except lint:links
+pnpm validate       # everything above
 ```
 
 ## Architecture

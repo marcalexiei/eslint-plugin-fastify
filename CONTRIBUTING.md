@@ -52,11 +52,10 @@ pnpm run format
 pnpm run build:docs
 ```
 
-- Lint the Markdown files, or check their external links too:
+- Lint the Markdown files and their local links:
 
 ```shell
 pnpm run lint:md
-pnpm run lint:links
 ```
 
 - Check that the published package resolves its types correctly, with `@arethetypeswrong/cli` over a `pnpm pack` tarball:

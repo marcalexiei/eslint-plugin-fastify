@@ -46,7 +46,6 @@
     "lint:fix": "oxlint --fix",
     "lint:docs": "eslint-doc-generator --check",
     "lint:md": "eslint \"**/*.md\"",
-    "lint:links": "eslint --config eslint.links.config.js \"**/*.md\"",
     "lint:knip": "knip",
     "lint:changesets": "changesets-changelog-github-conventional check",
     "lint:publish": "attw --pack . --profile esm-only",
