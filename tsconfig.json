@@ -1,6 +1,5 @@
 {
-  // A dotfile needs its own entry.
-  "include": ["*.ts", ".eslint-doc-generatorrc.ts", "src", "tests", "e2e"],
+  "include": ["*.ts", "src", "tests", "e2e"],
   "compilerOptions": {
     // https://www.typescriptlang.org/tsconfig/
 
