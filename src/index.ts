@@ -8,7 +8,6 @@ import { requireBodySchema } from './rules/require-body-schema.ts';
 import { requireHookCompletion } from './rules/require-hook-completion.ts';
 import { requireResponseSchema } from './rules/require-response-schema.ts';
 import { requireReturnReply } from './rules/require-return-reply.ts';
-import { requireRouteSchema } from './rules/require-route-schema.ts';
 import { routeStyle } from './rules/route-style.ts';
 import type { EslintConfig, OxlintConfig, RuleModule } from './types.ts';
 
@@ -23,14 +22,16 @@ const rules = {
   'require-hook-completion': requireHookCompletion,
   'require-response-schema': requireResponseSchema,
   'require-return-reply': requireReturnReply,
-  'require-route-schema': requireRouteSchema,
   'route-style': routeStyle,
 };
 
 /** Off in `recommended`: these enforce a style. */
-const OPT_IN = new Set(['consistent-names', 'require-route-schema', 'route-style']);
-/** In no config: `require-route-schema` already reports a route without any schema. */
-const ONE_BY_ONE = new Set(['require-body-schema', 'require-response-schema']);
+const OPT_IN = new Set([
+  'consistent-names',
+  'require-body-schema',
+  'require-response-schema',
+  'route-style',
+]);
 
 interface Plugin {
   meta: { name: string };
@@ -49,9 +50,8 @@ function rulesOf(names: Array<string>): OxlintConfig['rules'] {
   return Object.fromEntries(names.map((name) => [`fastify/${name}`, 'error']));
 }
 
-const inConfigs = Object.keys(rules).filter((name) => !ONE_BY_ONE.has(name));
-const strict = rulesOf(inConfigs);
-const recommended = rulesOf(inConfigs.filter((name) => !OPT_IN.has(name)));
+const strict = rulesOf(Object.keys(rules));
+const recommended = rulesOf(Object.keys(rules).filter((name) => !OPT_IN.has(name)));
 const plugins = { fastify: plugin };
 const jsPlugins = [plugin.meta.name];
 

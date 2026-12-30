@@ -56,7 +56,7 @@ export const requireBodySchema = defineRule({
   create: ({ report, ...context }) => ({
     CallExpression(call: TSESTree.CallExpression): void {
       const route = routeSchemaOf(context, call);
-      if (!route?.methods?.every((it) => WITH_BODY.has(it)) || route.parts?.includes('body')) {
+      if (!route?.methods?.every((it) => WITH_BODY.has(it)) || route.parts.includes('body')) {
         return;
       }
       const handler = propertyOf(route.options, 'handler')?.value ?? call.arguments.at(-1);

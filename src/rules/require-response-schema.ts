@@ -16,7 +16,7 @@ export const requireResponseSchema = defineRule({
       const route = routeSchemaOf(context, call);
       if (
         route?.methods?.some((it) => !WITHOUT_RESPONSE.has(it)) &&
-        !route.parts?.includes('response') &&
+        !route.parts.includes('response') &&
         !isWebsocketRoute(route.options)
       ) {
         report({ node: route.node, messageId: 'missing' });

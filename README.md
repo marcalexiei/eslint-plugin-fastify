@@ -40,14 +40,13 @@ The rules describe Fastify 5.12 and later.
 | [require-hook-completion](docs/rules/require-hook-completion.md)   | Require sync hooks to call `done`, return a promise or reply            | ✅ 🔒 |     |     |
 | [require-return-reply](docs/rules/require-return-reply.md)         | Require async handlers and hooks to return or await the reply they send | ✅ 🔒 |     | 💡  |
 
-### Style, opt-in
+### Style, only in `strict`
 
 | Name                                                             | Description                                                   | 💼  | 🔧  | 💡  |
 | :--------------------------------------------------------------- | :------------------------------------------------------------ | :-- | :-- | :-- |
 | [consistent-names](docs/rules/consistent-names.md)               | Enforce consistent names for Fastify instances and parameters | 🔒  | 🔧  |     |
-| [require-body-schema](docs/rules/require-body-schema.md)         | Require a `body` schema on routes that read a body            |     |     |     |
-| [require-response-schema](docs/rules/require-response-schema.md) | Require a `response` schema on every route                    |     |     |     |
-| [require-route-schema](docs/rules/require-route-schema.md)       | Require a `schema` on every route                             | 🔒  |     |     |
+| [require-body-schema](docs/rules/require-body-schema.md)         | Require a `body` schema on routes that read a body            | 🔒  |     |     |
+| [require-response-schema](docs/rules/require-response-schema.md) | Require a `response` schema on every route                    | 🔒  |     |     |
 | [route-style](docs/rules/route-style.md)                         | Enforce one way to declare routes                             | 🔒  | 🔧  |     |
 
 <!-- end auto-generated rules list -->
@@ -86,7 +85,7 @@ export default [
 ];
 ```
 
-`fastify.configs.strict` adds the style rules, except `require-body-schema` and `require-response-schema`: turn these on one by one.
+`fastify.configs.strict` adds the style rules.
 
 ## Oxlint
 

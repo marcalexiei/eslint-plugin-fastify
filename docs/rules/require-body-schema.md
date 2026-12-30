@@ -2,6 +2,8 @@
 
 📝 Require a `body` schema on routes that read a body.
 
+💼 This rule is enabled in the 🔒 `strict` config.
+
 <!-- end auto-generated rule header -->
 
 ## Why
@@ -32,7 +34,7 @@ fastify.post('/users', { schema: { body: userSchema } }, async (request) =>
 
 ## Good to know
 
-- In no config: it is a convention, and [`require-route-schema`](./require-route-schema.md) in `strict` already reports a route without any schema.
+- Not in `recommended`: it is a convention.
 - Only `POST`, `PUT` and `PATCH` are checked. A route with several methods needs a `body` only if all of them are: Fastify refuses a `body` schema on `GET`, `HEAD` and `TRACE`.
 - Routes whose handler reads no body are skipped, when the handler is in the same file and does not pass `request` on. Elsewhere, disable the rule on routes such as `POST /logout`.
 - No `body` is asked for uploads read with `request.file()`: `request.body` is empty there, so a schema would refuse them.

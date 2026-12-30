@@ -68,8 +68,8 @@ export interface RouteSchema {
   options: TSESTree.ObjectExpression | undefined;
   /** `undefined` when they cannot be told. */
   methods: Array<string> | undefined;
-  /** `undefined` when the route has no schema. */
-  parts: Array<string> | undefined;
+  /** Empty when the route has no schema. */
+  parts: Array<string>;
 }
 
 /** The schema of a route, `undefined` when it cannot be told. */
@@ -91,7 +91,7 @@ export function routeSchemaOf(
   const hasNoSchema = options?.properties.every(({ type }) => type === 'Property') && !property;
   if (isFunction(given) || functionNamed(sourceCode, given) || hasNoSchema) {
     const node = (call.callee as TSESTree.MemberExpression).property;
-    return { node, options, methods, parts: undefined };
+    return { node, options, methods, parts: [] };
   }
   // Options spread below the schema may replace it.
   const isLast =

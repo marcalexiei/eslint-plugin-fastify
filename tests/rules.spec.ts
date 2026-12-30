@@ -670,35 +670,6 @@ const CASES: Record<string, Cases> = {
       ],
     ],
   },
-  'require-route-schema': {
-    valid: [
-      `${APP} app.decorate('cache', new Map()); app.getDecorator('cache').get('key', () => {})`,
-      `import { Hono } from 'hono'; const fastify = new Hono(); fastify.get('/', (context) => context.text('x'))`,
-      `import express from 'express'; express().get('/a', (request, reply) => {}).get('/b', (request, reply) => {})`,
-      `const redis = createClient(); redis.get(key, (error, reply) => {})`,
-      `const redis = require('redis').createClient(); redis.get(key, (_, reply) => {})`,
-      `${APP} app.get('/', { schema }, handler)`,
-      `${APP} app.get('/', options, handler)`,
-      `${APP} const options = { schema, handler }; app.get('/', options)`,
-      `${APP} function add(options) { app.get('/', options) }`,
-      `${APP} app.get('/', { ...options }, handler)`,
-      // Nest, when taken for Fastify
-      `import { fastify } from './server.js'; fastify.get(Token, { strict: false })`,
-      `${APP} app.route({ method: 'GET', url: '/', schema, handler })`,
-    ],
-    invalid: [
-      [
-        `import fastify from 'fastify'; let app; before(() => { app = fastify().register(x) }); app.get('/', () => 1)`,
-        'missing',
-      ],
-      [`${APP} app.get('/', () => 1)`, 'missing'],
-      [`${APP} app.get('/', { preHandler }, handler)`, 'missing'],
-      [`${APP} app.route({ method: 'GET', url: '/', handler })`, 'missing'],
-      [`${APP} app.get('/', list); async function list() {}`, 'missing'],
-      [`${APP} const options = { preHandler }; app.get('/', options, handler)`, 'missing'],
-      [`${APP} const list = async () => 1; app.get('/', list)`, 'missing'],
-    ],
-  },
   'require-body-schema': {
     valid: [
       `${APP} app.all('/', { schema: { querystring, response } }, handler)`,
@@ -791,6 +762,18 @@ const CASES: Record<string, Cases> = {
   },
   'require-response-schema': {
     valid: [
+      `${APP} app.decorate('cache', new Map()); app.getDecorator('cache').get('key', () => {})`,
+      `import { Hono } from 'hono'; const fastify = new Hono(); fastify.get('/', (context) => context.text('x'))`,
+      `import express from 'express'; express().get('/a', (request, reply) => {}).get('/b', (request, reply) => {})`,
+      `const redis = createClient(); redis.get(key, (error, reply) => {})`,
+      `const redis = require('redis').createClient(); redis.get(key, (_, reply) => {})`,
+      `${APP} app.get('/', { schema }, handler)`,
+      `${APP} const options = { schema, handler }; app.get('/', options)`,
+      `${APP} function add(options) { app.get('/', options) }`,
+      `${APP} app.get('/', { ...options }, handler)`,
+      // Nest, when taken for Fastify
+      `import { fastify } from './server.js'; fastify.get(Token, { strict: false })`,
+      `${APP} app.route({ method: 'GET', url: '/', schema, handler })`,
       `${APP} app.get('/', { schema: { querystring, response: { 200: user } } }, handler)`,
       `${APP} app.options('/', { schema: { querystring } }, handler)`,
       `${APP} app.get('/', { websocket: true, schema: { querystring } }, handler)`,
@@ -804,6 +787,15 @@ const CASES: Record<string, Cases> = {
       `courses.get('/', () => 1)`,
     ],
     invalid: [
+      [
+        `import fastify from 'fastify'; let app; before(() => { app = fastify().register(x) }); app.get('/', () => 1)`,
+        'missing',
+      ],
+      [`${APP} app.get('/', { preHandler }, handler)`, 'missing'],
+      [`${APP} app.route({ method: 'GET', url: '/', handler })`, 'missing'],
+      [`${APP} app.get('/', list); async function list() {}`, 'missing'],
+      [`${APP} const options = { preHandler }; app.get('/', options, handler)`, 'missing'],
+      [`${APP} const list = async () => 1; app.get('/', list)`, 'missing'],
       [`${APP} app.all('/', { schema: { querystring } }, handler)`, 'missing'],
       [
         `${APP} app.route({ method: ['GET', 'HEAD'], url: '/', schema: { querystring }, handler })`,

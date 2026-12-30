@@ -13,7 +13,7 @@ const config: GenerateOptions = {
   ruleListSplit: (rules) =>
     [
       { title: 'Mistakes', type: 'problem' },
-      { title: 'Style, opt-in', type: 'suggestion' },
+      { title: 'Style, only in `strict`', type: 'suggestion' },
     ].map(({ title, type }) => ({
       title,
       rules: rules.filter(([, rule]) => typeof rule === 'object' && rule.meta.type === type),

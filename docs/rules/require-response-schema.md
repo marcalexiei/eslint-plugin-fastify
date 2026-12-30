@@ -2,6 +2,8 @@
 
 📝 Require a `response` schema on every route.
 
+💼 This rule is enabled in the 🔒 `strict` config.
+
 <!-- end auto-generated rule header -->
 
 ## Why
@@ -32,7 +34,7 @@ fastify.get('/users/:id', { schema: { response: { 200: userSchema } } }, async (
 
 ## Good to know
 
-- In no config: it is a convention, and [`require-route-schema`](./require-route-schema.md) in `strict` already reports a route without any schema.
+- Not in `recommended`: it is a convention.
 - `HEAD`, `OPTIONS`, `TRACE` and WebSocket routes are not checked.
 - An empty schema, `response: {}`, counts as missing: it has no effect.
 - Options from another file may have a schema, so they are not reported.
