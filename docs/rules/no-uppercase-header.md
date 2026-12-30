@@ -39,6 +39,7 @@ fastify.get('/', async (request) => {
 ## Good to know
 
 - Not reported when the file sets that name itself on a `headers` object, such as `request.headers['X-User'] = user`.
+- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 

@@ -77,6 +77,7 @@ fastify.register(
 - The route may have a check of its own. The rule cannot see it, and reports the hook anyway.
 - On a wildcard route, `routeOptions.url` is the pattern, not the path: `/*` for `@fastify/static` without a prefix, `/files/*` with one. Comparing `/*` with `/admin` skips the check, so give those files a prefix of their own, or put the hook in the plugin that registers them, as above.
 - `routeOptions.url` has the prefix and the parameters of the route, such as `/admin/:id`. It is `undefined` when no route was found.
+- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 

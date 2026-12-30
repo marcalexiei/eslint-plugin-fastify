@@ -39,6 +39,7 @@ fastify.delete('/users/:id', async (request, reply) => {
 ## Good to know
 
 - A reply stored in a variable or passed to another function is not reported: it may be sent there.
+- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 

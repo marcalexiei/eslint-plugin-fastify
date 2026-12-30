@@ -38,6 +38,10 @@ fastify.addHook('preHandler', async (request, reply) => {
 });
 ```
 
+## Good to know
+
+- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
+
 ## Further reading
 
 - [Hooks](https://fastify.dev/docs/latest/Reference/Hooks/#hooks)

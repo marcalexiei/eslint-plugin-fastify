@@ -38,6 +38,7 @@ fastify.get('/users/:id', { schema: { response: { 200: userSchema } } }, async (
 - `HEAD`, `OPTIONS`, `TRACE` and WebSocket routes are not checked.
 - An empty schema, `response: {}`, counts as missing: it has no effect.
 - Options from another file may have a schema, so they are not reported.
+- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 

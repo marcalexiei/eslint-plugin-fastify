@@ -62,6 +62,7 @@ fastify.get('/users/:id', async (request, reply) => {
 
 - The suggestion is `return` for a guard, and `await` elsewhere. There is none where neither is safe, such as in a loop with another `send()` after it.
 - A reply sent from a nested callback is fine when the function also has `return reply` or `await reply`.
+- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 

@@ -50,6 +50,7 @@ fastify.route({ method: ['GET', 'POST'], url: '/search', handler: search });
 - Not in `recommended`: it is a convention.
 - Not fixed where a comment would be lost, or where the result could mean something else.
 - The fix puts the options on one line, so run a formatter after it. With Oxlint, run `oxlint --fix` twice: it skips overlapping fixes.
+- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 

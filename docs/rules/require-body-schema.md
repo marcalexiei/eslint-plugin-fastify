@@ -40,6 +40,7 @@ fastify.post('/users', { schema: { body: userSchema } }, async (request) =>
 - No `body` is asked for uploads read with `request.file()`: `request.body` is empty there, so a schema would refuse them.
 - An empty schema, `body: {}`, counts as missing: it accepts anything.
 - Options from another file may have a schema, so they are not reported.
+- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 

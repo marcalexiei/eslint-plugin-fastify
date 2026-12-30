@@ -50,6 +50,7 @@ fastify.addHook('onRequest', async (request) => {
 
 - A hook that sends only inside an `if` is reported. One that calls `done` in only some of its branches is not.
 - It also reports `done` in the wrong place: `onSend`, `preSerialization`, `preParsing` and `onError` take it as the fourth parameter.
+- Fastify instances and handlers are found with [heuristics](../../README.md#what-counts-as-a-fastify-instance), so some may be missed, and other code may be taken for them.
 
 ## Further reading
 
