@@ -1,11 +1,13 @@
 import type { TSESTree } from '@typescript-eslint/types';
+import type { Scope } from 'eslint';
 
 import { defineRule } from '../define-rule.ts';
 import type { SourceCode } from '../define-rule.ts';
 import { isWebsocketRoute, propertyOf } from '../objects.ts';
 import { chainsOfParam } from '../reply.ts';
 import { isFunction, parametersOf, propertyName } from '../roles.ts';
-import { functionNamed, isTypeAssertion, unwrap } from '../scope.ts';
+import { findVariable, functionNamed, isTypeAssertion, unwrap } from '../scope.ts';
+import type { Tracker } from '../tracker.ts';
 
 /** Fastify refuses a body schema on GET, HEAD and TRACE, and few DELETE routes read a body. */
 const WITH_BODY = new Set(['PATCH', 'POST', 'PUT']);
@@ -42,11 +44,7 @@ function isEmptyObject(node: TSESTree.Node): boolean {
 }
 
 /** The parts of a schema, `undefined` when some are built elsewhere. */
-function partsOf(node: TSESTree.Node): Set<string> | undefined {
-  const schema = unwrap(node);
-  if (schema?.type !== 'ObjectExpression') {
-    return undefined;
-  }
+function partsOf(schema: TSESTree.ObjectExpression): Set<string> | undefined {
   const names = schema.properties
     .filter((it) => it.type !== 'Property' || !isEmptyObject(it.value))
     .map((it) => (it.type === 'Property' ? propertyName(it) : undefined));
@@ -91,6 +89,38 @@ function mayUseBody(sourceCode: SourceCode, node: TSESTree.Node | undefined): bo
     : !!request && takesBody(request);
 }
 
+/** A use that leaves the object as it is: the options of a route, or a property such as `{ schema }`. */
+function isPlainUse(tracker: Tracker, { identifier, init }: Scope.Reference): boolean {
+  const { parent } = identifier as TSESTree.Node;
+  return (
+    !!init ||
+    parent?.type === 'Property' ||
+    (parent?.type === 'CallExpression' && tracker.routeOptionsOf(parent) === (identifier as never))
+  );
+}
+
+/** The object literal of an expression, also through a `const` that nothing changes. */
+function objectOf(
+  sourceCode: SourceCode,
+  tracker: Tracker,
+  node: TSESTree.Node | null | undefined,
+): TSESTree.ObjectExpression | undefined {
+  const value = unwrap(node);
+  if (value?.type !== 'Identifier') {
+    return value?.type === 'ObjectExpression' ? value : undefined;
+  }
+  const variable = findVariable(sourceCode, value);
+  const [def] = variable?.defs ?? [];
+  const init =
+    def?.type === 'Variable' && def.parent.kind === 'const' && def.node.id.type === 'Identifier'
+      ? unwrap(def.node.init as TSESTree.Node | null)
+      : undefined;
+  return init?.type === 'ObjectExpression' &&
+    variable?.references.every((it) => isPlainUse(tracker, it))
+    ? init
+    : undefined;
+}
+
 export const requireRouteSchema = defineRule({
   name: 'require-route-schema',
   description: 'Require a `schema` on every route',
@@ -132,31 +162,30 @@ export const requireRouteSchema = defineRule({
 
     return {
       CallExpression(call: TSESTree.CallExpression): void {
-        const options = tracker.routeOptionsOf(call);
-        if (!options) {
+        const given = tracker.routeOptionsOf(call);
+        if (!given) {
           return;
         }
+        const options = objectOf(sourceCode, tracker, given);
         const schema = propertyOf(options, 'schema');
         // Options built elsewhere may have a schema.
-        const hasNoSchema =
-          options.type === 'ObjectExpression' &&
-          options.properties.every(({ type }) => type === 'Property') &&
-          !schema;
-        if (isFunction(options) || functionNamed(sourceCode, options) || hasNoSchema) {
+        const hasNoSchema = options?.properties.every(({ type }) => type === 'Property') && !schema;
+        if (isFunction(given) || functionNamed(sourceCode, given) || hasNoSchema) {
           report({
             node: (call.callee as TSESTree.MemberExpression).property,
             messageId: 'missing',
           });
           return;
         }
-        if (options.type !== 'ObjectExpression' || !schema || required.length === 0) {
+        if (!options || !schema || required.length === 0) {
           return;
         }
         // Options spread below the schema may replace it.
         const isLast = options.properties
           .slice(options.properties.indexOf(schema))
           .every(({ type }) => type === 'Property');
-        const parts = isLast && partsOf(schema.value);
+        const value = isLast ? objectOf(sourceCode, tracker, schema.value) : undefined;
+        const parts = value && partsOf(value);
         const missing =
           parts && required.filter((it) => !parts.has(partName(it)) && isNeeded(it, call, options));
         if (missing && missing.length > 0) {

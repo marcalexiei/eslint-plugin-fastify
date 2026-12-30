@@ -695,6 +695,7 @@ const CASES: Record<string, Cases> = {
       [`${APP} app.get('/', { preHandler }, handler)`, 'missing'],
       [`${APP} app.route({ method: 'GET', url: '/', handler })`, 'missing'],
       [`${APP} app.get('/', list); async function list() {}`, 'missing'],
+      [`${APP} const options = { preHandler }; app.get('/', options, handler)`, 'missing'],
       [`${APP} const list = async () => 1; app.get('/', list)`, 'missing'],
     ],
   },
@@ -1009,9 +1010,20 @@ const TS_CASES: Record<string, Cases> = {
     options: [{ require: ['body'] }],
     valid: [
       `${APP} app.post('/', { schema: { body } as const }, handler)`,
+      `${APP} const options = { schema: { body } }; app.post('/', options, handler)`,
+      `${APP} const schema = { body }; app.post('/', { schema }, handler)`,
+      `${APP} const options = {}; options.schema = { body }; app.post('/', options, handler)`,
+      `${APP} const options = {}; Object.assign(options, base); app.post('/', options, handler)`,
+      `${APP} let options = {}; app.post('/', options, handler)`,
+      `${APP} const schema = {}; schema.body = body; app.post('/', { schema }, handler)`,
       `${APP} app.post('/', { schema: {} }, async (request) => close((request as Authenticated).user))`,
     ],
     invalid: [
+      [
+        `${APP} const options = { schema: { response } }; app.post('/', options, handler)`,
+        'incomplete',
+      ],
+      [`${APP} const schema = { response }; app.post('/', { schema }, handler)`, 'incomplete'],
       [
         `${APP} app.post('/', { schema: {} }, async (request) => save((request as Authenticated).body))`,
         'incomplete',
