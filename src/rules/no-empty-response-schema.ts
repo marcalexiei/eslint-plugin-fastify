@@ -66,6 +66,7 @@ function emptySchemasIn(node: Schema): Array<TSESTree.ObjectExpression> {
 export const noEmptyResponseSchema = defineRule({
   name: 'no-empty-response-schema',
   description: 'Disallow response objects without `properties`',
+  heuristics: true,
   messages: {
     empty:
       'This object is always sent as `{}`: list its `properties`, or set `additionalProperties: true`.',

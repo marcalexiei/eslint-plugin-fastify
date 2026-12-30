@@ -81,6 +81,7 @@ function isLoop({ type }: TSESTree.Node): boolean {
 export const requireReturnReply = defineRule({
   name: 'require-return-reply',
   description: 'Require async handlers and hooks to return or await the reply they send',
+  heuristics: true,
   hasSuggestions: true,
   messages: {
     missing: 'Return or await this reply, or Fastify may carry on before it is sent.',

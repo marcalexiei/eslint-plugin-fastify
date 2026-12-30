@@ -9,6 +9,7 @@ const WITHOUT_RESPONSE = new Set(['HEAD', 'OPTIONS', 'TRACE']);
 export const requireResponseSchema = defineRule({
   name: 'require-response-schema',
   description: 'Require a `response` schema on every route',
+  heuristics: true,
   type: 'suggestion',
   messages: { missing: 'Add a `response` schema, or every property of the response is sent.' },
   create: ({ report, ...context }) => ({
