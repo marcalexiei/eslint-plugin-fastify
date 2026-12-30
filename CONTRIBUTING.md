@@ -52,6 +52,13 @@ pnpm run format
 pnpm run build:docs
 ```
 
+- Lint the Markdown files, or check their external links too:
+
+```shell
+pnpm run lint:md
+pnpm run lint:links
+```
+
 - Check that the published package resolves its types correctly, with `@arethetypeswrong/cli` over a `pnpm pack` tarball:
 
 ```shell

@@ -118,6 +118,9 @@ jobs:
       - name: Lint
         run: pnpm run lint:ci
 
+      - name: Lint (Markdown)
+        run: pnpm run lint:md
+
       - name: Lint (unused code)
         run: pnpm run lint:knip
 
