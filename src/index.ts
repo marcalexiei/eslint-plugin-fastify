@@ -4,7 +4,9 @@ import { noMixAsyncCallback } from './rules/no-mix-async-callback.ts';
 import { noRequestUrlGuard } from './rules/no-request-url-guard.ts';
 import { noUnsentReply } from './rules/no-unsent-reply.ts';
 import { noUppercaseHeader } from './rules/no-uppercase-header.ts';
+import { requireBodySchema } from './rules/require-body-schema.ts';
 import { requireHookCompletion } from './rules/require-hook-completion.ts';
+import { requireResponseSchema } from './rules/require-response-schema.ts';
 import { requireReturnReply } from './rules/require-return-reply.ts';
 import { requireRouteSchema } from './rules/require-route-schema.ts';
 import { routeStyle } from './rules/route-style.ts';
@@ -17,7 +19,9 @@ const rules = {
   'no-request-url-guard': noRequestUrlGuard,
   'no-unsent-reply': noUnsentReply,
   'no-uppercase-header': noUppercaseHeader,
+  'require-body-schema': requireBodySchema,
   'require-hook-completion': requireHookCompletion,
+  'require-response-schema': requireResponseSchema,
   'require-return-reply': requireReturnReply,
   'require-route-schema': requireRouteSchema,
   'route-style': routeStyle,
@@ -25,6 +29,8 @@ const rules = {
 
 /** Off in `recommended`: these enforce a style. */
 const OPT_IN = new Set(['consistent-names', 'require-route-schema', 'route-style']);
+/** In no config: `require-route-schema` already reports a route without any schema. */
+const ONE_BY_ONE = new Set(['require-body-schema', 'require-response-schema']);
 
 interface Plugin {
   meta: { name: string };
@@ -43,8 +49,9 @@ function rulesOf(names: Array<string>): OxlintConfig['rules'] {
   return Object.fromEntries(names.map((name) => [`fastify/${name}`, 'error']));
 }
 
-const strict = rulesOf(Object.keys(rules));
-const recommended = rulesOf(Object.keys(rules).filter((name) => !OPT_IN.has(name)));
+const inConfigs = Object.keys(rules).filter((name) => !ONE_BY_ONE.has(name));
+const strict = rulesOf(inConfigs);
+const recommended = rulesOf(inConfigs.filter((name) => !OPT_IN.has(name)));
 const plugins = { fastify: plugin };
 const jsPlugins = [plugin.meta.name];
 

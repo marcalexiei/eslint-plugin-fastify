@@ -27,22 +27,23 @@ pnpm validate       # everything above
 
 ## Architecture
 
-| File                 | Contents                                                                      |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `src/index.ts`       | the plugin, with the `recommended` and `strict` configs                       |
-| `src/tracker.ts`     | finds Fastify instances, and what each function is for: plugin, hook, handler |
-| `src/usage.ts`       | the calls that point to Fastify, whatever the name                            |
-| `src/annotations.ts` | the TypeScript types that name an instance or a plugin                        |
-| `src/members.ts`     | the values of `this.app`                                                      |
-| `src/resolver.ts`    | caches answers that depend on each other                                      |
-| `src/roles.ts`       | the parameters Fastify passes to each kind of function                        |
-| `src/rename.ts`      | renames a variable without changing what the code does                        |
-| `src/scope.ts`       | what a name refers to: its variable, its module, the function it runs in      |
-| `src/reply.ts`       | the chains of calls on `reply` and on other parameters                        |
-| `src/objects.ts`     | the properties of an object literal                                           |
-| `src/statements.ts`  | the statements around another one                                             |
-| `src/define-rule.ts` | the slice of the rule API that ESLint and Oxlint share                        |
-| `src/rules/*.ts`     | one rule each                                                                 |
+| File                  | Contents                                                                      |
+| --------------------- | ----------------------------------------------------------------------------- |
+| `src/index.ts`        | the plugin, with the `recommended` and `strict` configs                       |
+| `src/tracker.ts`      | finds Fastify instances, and what each function is for: plugin, hook, handler |
+| `src/usage.ts`        | the calls that point to Fastify, whatever the name                            |
+| `src/annotations.ts`  | the TypeScript types that name an instance or a plugin                        |
+| `src/members.ts`      | the values of `this.app`                                                      |
+| `src/resolver.ts`     | caches answers that depend on each other                                      |
+| `src/roles.ts`        | the parameters Fastify passes to each kind of function                        |
+| `src/rename.ts`       | renames a variable without changing what the code does                        |
+| `src/scope.ts`        | what a name refers to: its variable, its module, the function it runs in      |
+| `src/reply.ts`        | the chains of calls on `reply` and on other parameters                        |
+| `src/objects.ts`      | the properties of an object literal                                           |
+| `src/route-schema.ts` | the schema of a route, and its parts                                          |
+| `src/statements.ts`   | the statements around another one                                             |
+| `src/define-rule.ts`  | the slice of the rule API that ESLint and Oxlint share                        |
+| `src/rules/*.ts`      | one rule each                                                                 |
 
 - Rules cannot use type information: Oxlint does not give it to plugins.
 - Published code has no runtime dependencies, so node types are compared with strings instead of `AST_NODE_TYPES`.
